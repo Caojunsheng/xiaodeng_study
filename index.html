@@ -1072,13 +1072,14 @@ function warmNext(item){
 // 仅使用设备本地的美式英语和普通话音色。语音偏好与学习记录独立保存。
 const synth=window.speechSynthesis;
 const preferenceKey='xiaodeng_study.voice.v1';
-const teacher={en:'auto',zh:'auto',pace:'gentle',advance:'auto'};
+const teacher={en:'auto',zh:'auto',pace:'gentle',advance:'auto',praise:'warm'};
 const speeds={slow:[.72,.75,.87],gentle:[.84,.86,.95],normal:[1,1,1]};
 const sampleIds={en:'rabbit',zh:'cn-bmw'};
 let utterance=null,startTimer;
 try{
   const prefs=JSON.parse(localStorage.getItem(preferenceKey));
   for(const lang of ['en','zh'])if(typeof prefs?.[lang]==='string')teacher[lang]=prefs[lang];
+  if(['warm','bright','system'].includes(prefs?.praise))teacher.praise=prefs.praise;
   if(prefs?.advance==='manual')teacher.advance='manual';
   if(Object.keys(speeds).includes(prefs?.pace))teacher.pace=prefs.pace;
 }catch{}
@@ -1110,8 +1111,13 @@ function voicePanel(){
     <div class="kid-settings"><label>答对后<select data-setting="advance">
       <option value="auto" ${teacher.advance==='auto'?'selected':''}>自动下一题</option>
       <option value="manual" ${teacher.advance==='manual'?'selected':''}>点按下一题</option>
+    </select></label></div>
+    <div class="kid-settings"><label>鼓励声音<select data-setting="praise">
+      <option value="warm" ${teacher.praise==='warm'?'selected':''}>温柔女声</option>
+      <option value="bright" ${teacher.praise==='bright'?'selected':''}>明亮女声</option>
+      <option value="system" ${teacher.praise==='system'?'selected':''}>本机普通话</option>
     </select></label><button data-action="praise">👍 试听鼓励</button></div>
-    <p>答对后点「再听单词」或「再听车名」可停留在这一题。鼓励语使用本机普通话，关闭自动发音后只展示贴纸。</p>
+    <p>答对后点「再听单词」或「再听车名」可停留在这一题。温柔女声和明亮女声是两种预先合成的女声，只用于“登登，你真棒！”。关闭自动发音后只展示贴纸。</p>
     <p>试听不会计入学习记录。没有合适的本机声音时使用原录音。</p>
     <div id="voice-status" role="status"></div>
   </section>`;
@@ -1136,7 +1142,7 @@ function voiceStatus(text){
 }
 function changeTeacher(event){
   const key=event.target.dataset.setting;
-  if(!['en','zh','pace','advance'].includes(key))return;
+  if(!['en','zh','pace','advance','praise'].includes(key))return;
   stopSound();
   teacher[key]=event.target.value;
   try{localStorage.setItem(preferenceKey,JSON.stringify(teacher));voiceStatus('已保存，可点上方按钮试听。')}
@@ -1147,6 +1153,8 @@ function stopSound(){
   clearTimeout(startTimer);
   if(utterance){utterance=null;synth.cancel()}
   if(playing){playing.stop();playing=null}
+  clearTimeout(praiseTimer);
+  praisePlayer.pause();
   player.pause();
   document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
 }
@@ -1394,6 +1402,7 @@ function quiz(){
     <div id="feedback" role="status">选出你听到的${s.car?'车标':'图片'}吧！</div>
     <button class="primary" id="advance" data-action="advance" hidden>${s.index+1===s.list.length?'完成挑战':'下一题'}${icon('right')}</button></div></section>`,'quiz');
   pronounce(i,true);
+  if(data.auto)preparePraise();
 }
 // 同一题只鼓励一次。页面切换时撤掉贴纸和所有待执行的动作。
 const praiseText='登登，你真棒！';
@@ -1412,7 +1421,34 @@ function popSticker(hand='👍',label=praiseText){
   sticker.innerHTML=`<div class="sticker"><span>${hand}</span><strong>${label}</strong></div>`;
   stickerTimer=setTimeout(()=>{sticker.hidden=true;sticker.textContent=''},1900);
 }
-// 只用本机普通话音色读昵称，录音模式下也无需联网合成。
+// 固定短句用预先合成的音频。进入答题页才预载，卡片和车标的语速不会改变这句话。
+const praisePlayer=new Audio();
+let praiseTimer,preparedPraise='';
+function preparePraise(){
+  if(teacher.praise==='system'||preparedPraise===teacher.praise&&!praisePlayer.error)return;
+  preparedPraise=teacher.praise;
+  praisePlayer.preload='auto';
+  praisePlayer.src='audio/praise-'+preparedPraise+'.mp3';
+}
+function playPraise(preview=false,item=null){
+  if(teacher.praise==='system'){encourage(praiseText,preview,item);return}
+  stopSound();
+  if(!data.auto&&!preview)return;
+  const gen=audioGeneration;
+  const fail=()=>{
+    if(gen!==audioGeneration)return;
+    encourage(praiseText,preview,item);
+    if(preview)voiceStatus('这段音频暂时无法播放，已尝试本机普通话。');
+  };
+  try{
+    preparePraise();
+    praisePlayer.currentTime=0;
+    if(preview)voiceStatus('正在试听 · '+(teacher.praise==='warm'?'温柔女声':'明亮女声'));
+    praiseTimer=setTimeout(()=>{if(gen===audioGeneration&&praisePlayer.currentTime===0)fail()},2400);
+    praisePlayer.play().then(()=>{if(gen===audioGeneration)clearTimeout(praiseTimer)},fail);
+  }catch{fail()}
+}
+
 function encourage(text,preview=false,fallback=null){
   stopSound();
   if(!data.auto&&!preview)return;
@@ -1443,9 +1479,8 @@ function planAdvance(s){
   const index=s.index;
   const move=()=>{
     if(view!=='quiz'||session!==s||!s.done||s.index!==index||document.hidden)return;
-    if(utterance||playing||player.paused===false){
-      if(Date.now()<limit)moveTimer=setTimeout(move,200);
-      return;
+    if(utterance||playing||player.paused===false||praisePlayer.paused===false){
+      if(Date.now()<limit){moveTimer=setTimeout(move,200);return}
     }
     act('advance');
   };
@@ -1485,7 +1520,7 @@ function choose(btn,j){
   replay.innerHTML=icon('sound')+'再听'+(i.car?'车名':'单词');
   $('#advance').hidden=false;
   popSticker();
-  encourage(praiseText,false,i);
+  playPraise(false,i);
   planAdvance(s);
 }
 function highFive(btn){
@@ -1520,7 +1555,7 @@ function act(name){
     case 'review':start(shuffle(suggested(carMode)),true);break;
     case 'prev':s.index--;lesson();break;
     case 'next':if(++s.index<s.list.length)lesson();else{s.index=0;quiz()}break;
-    case 'praise':popSticker();encourage(praiseText,true);break;
+    case 'praise':popSticker();playPraise(true);break;
     case 'high-five':highFive($('.high-five'));break;
     case 'question':if(s.done)revisitAnswer();else pronounce(s.questions[s.index],true,true);break;
     case 'advance':if(s.done){if(++s.index<s.questions.length)quiz();else finish()}break;
