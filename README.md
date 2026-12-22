@@ -45,6 +45,6 @@
 
 ## 素材说明
 
-- 新增插图取自 [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 的 Flat 图形，通过 @lobehub/fluent-emoji-flat 1.1.0 获取。
+- 81 张单词图、首页小猫和汽车馆封面使用 AI 生成的写实配图。9 张颜色卡保留纯色色块。
 - 车标来自 [car-logos-dataset v2.9.0](https://github.com/filippofilip95/car-logos-dataset/tree/v2.9.0)，用于图形识别教学。车标有不同年代和款式，相关商标归各自权利人所有。素材许可说明附在 HTML 内。
 - 使用 sherpa-onnx 和 Piper 的 en_US-lessac-medium 与 zh_CN-huayan-medium 模型预生成英语、普通话语音。浏览器无法播放时尝试调用对应语言的系统朗读功能。
