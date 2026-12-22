@@ -2,26 +2,28 @@
 
 [进入英语乐园](https://caojunsheng.github.io/xiaodeng_study/)　·　[直接进入中文汽车馆](https://caojunsheng.github.io/xiaodeng_study/#cars)
 
-一个适合亲子一起使用的单文件学习网页。所有卡片、车标和 280 段语音都内嵌在 `index.html`，无需安装、注册或配置后端。
+一个适合亲子一起使用的单文件学习网页。所有卡片、车标和 684 段语音都内嵌在 `index.html`，无需安装、注册或配置后端。
 
 ## 两套独立的学习内容
 
-**英语乐园**包含 90 个英语单词，分成 10 个主题。每轮先点读 3 张卡，再听英文选图，最后用一句日常英语和孩子互动。单词图鉴可以按主题挑选任意小组。
+**英语乐园**包含 10 个主题，按孩子日常接触的物品和活动选词，共 242 张卡。首页每轮混合抽取 10 张，也可以点主题在该主题内抽取。先点读，再听音选图，最后用一句日常英语和孩子互动。图鉴按主题排列，方便找词点读。
 
-| 主题 | 单词 |
+每轮随机抽取，轮内不重复，优先选择没看过的卡片，再优先选择测验次数较少的卡片。点「再来一轮」沿用当前选择的范围。复习只使用学过的卡片，数量不足一轮时按实际数量练习。
+
+| 主题 | 词条 |
 | --- | --- |
-| 交通工具 | car, bus, truck, taxi, fire truck, police car, train, airplane, bicycle |
-| 动物朋友 | cat, dog, rabbit, panda, lion, tiger, monkey, elephant, giraffe |
-| 美味水果 | apple, banana, orange, grapes, pear, peach, strawberry, watermelon, pineapple |
-| 日常用品 | ball, cup, book, chair, bed, clock, key, umbrella, toothbrush |
-| 好吃的食物 | bread, milk, egg, rice, noodles, cake, carrot, corn, tomato |
-| 缤纷颜色 | red, yellow, blue, green, purple, pink, black, white, brown |
-| 大自然 | sun, moon, star, cloud, rain, snow, tree, flower, rainbow |
-| 我的身体 | eye, ear, nose, mouth, tooth, tongue, hand, foot, leg |
-| 穿衣打扮 | hat, shirt, pants, dress, coat, scarf, socks, shoe, gloves |
-| 海洋世界 | fish, whale, dolphin, shark, octopus, crab, turtle, shrimp, jellyfish |
+| 动物朋友 | Cat, Dog, Rabbit, Panda, Lion, Tiger, Monkey, Elephant, Giraffe, Horse, Cow, Sheep, Pig, Duck, Chicken, Goose, Zebra, Bear, Fox, Squirrel, Mouse, Frog, Snail, Penguin |
+| 美味水果 | Apple, Banana, Orange, Grapes, Pear, Peach, Strawberry, Watermelon, Pineapple, Cherries, Kiwi, Mango, Blueberries, Lemon, Dragon fruit, Lychee, Coconut, Avocado, Mandarin, Pomelo |
+| 日常用品 | Ball, Cup, Book, Chair, Bed, Clock, Key, Umbrella, Toothbrush, Pencil, Pen, Eraser, Ruler, Scissors, Notebook, Crayons, Backpack, Spoon, Fork, Plate, Bowl, Chopsticks, Water bottle, Comb, Soap, Towel, Toothpaste, Mirror, Shower, Broom, Bucket, Trash can, Table, Sofa, Pillow, Blanket, Lamp, Door, Window, Fan, Television |
+| 交通工具 | Car, Bus, Truck, Taxi, Fire truck, Police car, Train, Airplane, Bicycle, Ambulance, School bus, Motorcycle, Kick scooter, Tricycle, Skateboard, Tractor, Excavator, Dump truck, Cement mixer, Garbage truck, Helicopter, Subway, High-speed train, Sailboat |
+| 好吃的食物 | Bread, Milk, Egg, Rice, Noodles, Cake, Carrot, Corn, Tomato, Pizza, Hamburger, Sandwich, Fries, Dumplings, Steamed bun, Soup, Cookie, Chocolate, Ice cream, Candy, Potato, Cucumber, Broccoli, Cabbage, Peas, Mushroom, Onion, Pumpkin, Eggplant, Lettuce, Yogurt, Water |
+| 缤纷颜色 | Red, Yellow, Blue, Green, Purple, Pink, Black, White, Brown, Orange, Gray, Sky blue |
+| 大自然 | Sun, Moon, Star, Cloud, Rain, Snow, Tree, Flower, Rainbow, Mountain, River, Lake, Ocean, Beach, Grass, Leaf, Rock, Sand, Ice, Lightning, Sunset |
+| 身体与动作 | Eye, Ear, Nose, Mouth, Tooth, Tongue, Hand, Foot, Leg, Hair, Eyebrow, Cheek, Chin, Forehead, Arm, Thumb, Fist, Knee, Toes, Smile, Laugh, Cry, Sleep, Walk, Run, Jump, Clap, Drink, Eat, Brush your teeth, Wash your hands |
+| 穿衣打扮 | Hat, Shirt, Pants, Dress, Coat, Scarf, Socks, Shoe, Gloves, Jacket, Sweater, Shorts, Skirt, Jeans, Pajamas, Raincoat, Boots, Sandals, Slippers, Sneakers, Helmet, Glasses, Watch |
+| 海洋世界 | Fish, Whale, Dolphin, Shark, Octopus, Crab, Turtle, Shrimp, Jellyfish, Starfish, Seahorse, Squid, Lobster, Seal |
 
-**小登汽车馆**单独学习 50 个品牌，每轮 2–3 张。点车标听中文名，听中文提示找车标，和家人一起在画册里辨认。部分车标本身有外文字母，学习和测验只使用中文。车标进度不计入英语学习。
+**小登汽车馆**单独学习 100 个品牌，每轮随机抽取 5 张。点车标听中文名，听中文提示找车标，和家人一起在画册里辨认。部分车标本身有外文字母，学习和测验只使用中文。车标进度不计入英语学习。
 
 | 类别 | 品牌 |
 | --- | --- |
@@ -30,6 +32,11 @@
 | 欧洲车标 | 大众、宝马、奔驰、奥迪、保时捷、斯柯达、沃尔沃、标致、雪铁龙、雷诺 |
 | 日韩车标 | 丰田、本田、日产、马自达、雷克萨斯、铃木、斯巴鲁、三菱、起亚、现代 |
 | 更多名车 | 特斯拉、别克、福特、凯迪拉克、雪佛兰、吉普、路虎、迷你、法拉利、兰博基尼 |
+| 国产三组 | 哈弗、魏牌、欧拉、宝骏、名爵、大通、奔腾、捷达、捷途、星途 |
+| 国产四组 | 零跑、深蓝、阿维塔、岚图、智己、极狐、仰望、方程豹、智界、乐道 |
+| 国产五组 | 一汽、江淮、江铃、福田、海马、启辰、北汽、宇通、金龙、中国重汽 |
+| 豪华名车 | 宾利、劳斯莱斯、阿斯顿马丁、迈凯伦、玛莎拉蒂、布加迪、路特斯、捷豹、迈巴赫、阿尔法罗密欧 |
+| 环球车标 | 林肯、道奇、悍马、克莱斯勒、菲亚特、精灵、讴歌、英菲尼迪、五十铃、捷尼赛思 |
 
 ## 怎么用
 
@@ -45,6 +52,6 @@
 
 ## 素材说明
 
-- 81 张单词图、首页小猫和汽车馆封面使用 AI 生成的写实配图。9 张颜色卡保留纯色色块。
+- 230 张单词图、首页小猫和汽车馆封面使用 AI 生成的写实配图。12 张颜色卡保留纯色色块。
 - 车标来自 [car-logos-dataset v2.9.0](https://github.com/filippofilip95/car-logos-dataset/tree/v2.9.0)，用于图形识别教学。车标有不同年代和款式，相关商标归各自权利人所有。素材许可说明附在 HTML 内。
 - 使用 sherpa-onnx 和 Piper 的 en_US-lessac-medium 与 zh_CN-huayan-medium 模型预生成英语、普通话语音。浏览器无法播放时尝试调用对应语言的系统朗读功能。
