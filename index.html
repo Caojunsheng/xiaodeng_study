@@ -420,6 +420,16 @@ dialog h2{padding:0 20px}
  .garage-title small{font-size:11px}
 }
 .shot > svg, .scenery svg{overflow:hidden}
+.teachers{padding:19px;margin-bottom:24px;background:#fff;border:1px solid var(--line);border-radius:22px}
+.teachers label,.teacher-row,.demos{display:flex;align-items:center;gap:10px}
+.teachers label{font-weight:750;flex:1;min-width:0;white-space:nowrap}
+.teachers select{min-width:0;flex:1;max-width:380px;padding:9px;border:1px solid #d0e4d9;border-radius:12px;background:#fafdf9;color:var(--ink);font-size:16px;min-height:44px}
+.teacher-row{margin:14px 0;flex-wrap:wrap}
+.teacher-row label{flex-basis:260px}
+.demos button{display:flex;align-items:center;justify-content:center;gap:6px;background:#e7f7ed;color:#116e50;padding:9px 14px;min-height:44px;border-radius:14px;font-size:15px}
+.teachers p,#voice-status{font-size:14px;color:var(--muted);margin:10px 0 0}
+#voice-status:empty{display:none}
+@media(max-width:600px){.teachers{padding:14px}.teacher-row label,.demos{flex-basis:100%}.demos button{flex:1;padding:8px 4px}}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -913,7 +923,7 @@ for(const [car,list] of [[false,topics],[true,garages]]){
 const bank=car=>(car?garages:topics).flatMap(g=>g.items);
 
 const titleOf=i=>i.car?i.zh:i.en;
-const promptFor=i=>i.car?'找一找，'+i.zh+'的车标。':actions.has(i.id)?'Can you '+i.en.toLowerCase()+'?':'Find '+(i.group.english==='Colors'?'':'the ')+i.en.toLowerCase()+'!';
+const promptFor=i=>i.car?'哪个是'+i.zh+'的车标？':actions.has(i.id)?'Can you '+i.en.toLowerCase()+'?':'Can you find '+(i.group.english==='Colors'?'':'the ')+i.en.toLowerCase()+'?';
 const background=i=>i.car?'logo-bg':'bg'+i.index;
 const storageKey='xiaodeng_study.dengdeng.v2';
 const oldKey='xiaodeng_study.yaya.learning.v1';
@@ -1035,24 +1045,116 @@ function warmNext(item){
     nextSheet.fetchPriority='low';
     nextSheet.src='images/'+sheet;
   }
-  if(data.auto)voice(item.id);
+  if(data.auto&&!selectedVoice(item.car?'zh':'en'))voice(item.id);
+}
+// 仅使用设备本地的美式英语和普通话音色。语音偏好与学习记录独立保存。
+const synth=window.speechSynthesis;
+const preferenceKey='xiaodeng_study.voice.v1';
+const teacher={en:'auto',zh:'auto',pace:'gentle'};
+const speeds={slow:[.72,.75,.87],gentle:[.84,.86,.95],normal:[1,1,1]};
+const sampleIds={en:'rabbit',zh:'cn-bmw'};
+let utterance=null,startTimer;
+try{
+  const prefs=JSON.parse(localStorage.getItem(preferenceKey));
+  for(const lang of ['en','zh'])if(typeof prefs?.[lang]==='string')teacher[lang]=prefs[lang];
+  if(Object.keys(speeds).includes(prefs?.pace))teacher.pace=prefs.pace;
+}catch{}
+function localVoices(lang){
+  if(!synth || !window.SpeechSynthesisUtterance)return [];
+  const region=lang==='en'?/^en-us$/:/^(?:zh|cmn)(?:-hans)?-cn$|^zh-hans$/;
+  const familiar=lang==='en'?/samantha|ava\b|allison|aria\b|jenny|zira|joanna|susan/i:/ting.?ting|婷婷|晓晓|xiaoxiao|huihui|慧慧|lili|丽丽|meijia/i;
+  const score=v=> (/(premium|增强|高品质|enhanced|优质|natural|自然)/i.test(v.name)?10:0)
+    +(familiar.test(v.name)?5:0)+(v.default?1:0)
+    -(/whisper|bells|bad news|good news|trinoids|zarvox|jester|wobble|bubbles|albert|boing|cellos|bahh|organ|kathy|hysterical|superstar|junior|fred\b/i.test(v.name)?30:0);
+  return synth.getVoices().filter(v=>v.localService&&region.test(v.lang.toLowerCase().replaceAll('_','-')))
+    .sort((a,b)=>score(b)-score(a));
+}
+const voiceId=v=>v.voiceURI||v.name;
+function selectedVoice(lang){
+  if(teacher[lang]==='recording')return null;
+  const list=localVoices(lang);
+  return list.find(v=>voiceId(v)===teacher[lang])||list[0];
+}
+function voicePanel(){
+  return `<section class="teachers" aria-label="朗读设置">
+    <h2>${icon('sound')}朗读设置</h2>
+    ${['en','zh'].map(lang=>`<div class="teacher-row">
+      <label>${lang==='en'?'美式英语':'普通话'}<select id="speaker-${lang}" data-setting="${lang}"></select></label>
+      <div class="demos"><button data-demo="${lang}">${icon('play')}${lang==='en'?'Rabbit':'宝马'}</button>
+      <button data-demo="${lang}" data-ask="1">${icon('sound')}试听问句</button></div>
+    </div>`).join('')}
+    <label>语速<select data-setting="pace">${[['slow','慢速跟读'],['gentle','舒缓（默认）'],['normal','正常语速']].map(([key,label])=>`<option value="${key}" ${teacher.pace===key?'selected':''}>${label}</option>`).join('')}</select></label>
+    <p>试听不会计入学习记录。没有合适的本机声音时使用原录音。</p>
+    <div id="voice-status" role="status"></div>
+  </section>`;
+}
+function refreshSpeakers(){
+  for(const lang of ['en','zh']){
+    const el=$('#speaker-'+lang);
+    if(!el)continue;
+    const list=localVoices(lang);
+    el.replaceChildren(new Option('自动 · '+(list[0]?.name||'原录音'),'auto'));
+    for(const v of list)el.add(new Option(v.name,voiceId(v)));
+    el.add(new Option('原录音','recording'));
+    el.value=teacher[lang];
+    if(el.selectedIndex<0)el.value='auto';
+  }
+}
+synth?.addEventListener?.('voiceschanged',refreshSpeakers);
+synth?.getVoices();
+function voiceStatus(text){
+  const el=$('#voice-status');
+  if(el)el.textContent=text;
+}
+function changeTeacher(event){
+  const key=event.target.dataset.setting;
+  if(!['en','zh','pace'].includes(key))return;
+  stopSound();
+  teacher[key]=event.target.value;
+  try{localStorage.setItem(preferenceKey,JSON.stringify(teacher));voiceStatus('已保存，可点上方按钮试听。')}
+  catch{voiceStatus('当前设置仅在本次打开时有效。')}
 }
 function stopSound(){
   audioGeneration++;
+  clearTimeout(startTimer);
+  if(utterance){utterance=null;synth.cancel()}
   if(playing){playing.stop();playing=null}
   player.pause();
-  window.speechSynthesis?.cancel();
   document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
 }
-async function pronounce(i,question=false,explicit=false){
+function pronounce(i,question=false,explicit=false,demo=null){
   stopSound();
   if(!data.auto&&!explicit)return;
-  const gen=audioGeneration;
-  const button=dialog.open?dialog.querySelector('.listen'):root.querySelector('.listen');
+  const gen=audioGeneration,lang=i.car?'zh':'en',v=selectedVoice(lang);
+  const button=demo||(dialog.open?dialog:root).querySelector('.listen');
   button?.classList.add('playing');
   const done=()=>{if(gen===audioGeneration)button?.classList.remove('playing')};
+  const fallback=()=>{
+    if(gen!==audioGeneration)return;
+    if(demo)voiceStatus(v?'本机声音暂时不可用，正在播放原录音。':'正在试听原录音。');
+    recording(i,question,gen,done);
+  };
+  if(!v){fallback();return}
+  if(demo)voiceStatus('试听音色 · '+v.name);
+  const text=question?promptFor(i):i.car?i.zh+'。':i.en.toLowerCase()+'.';
+  const say=new SpeechSynthesisUtterance(text);
+  utterance=say;
+  say.lang=v.lang;say.voice=v;say.rate=speeds[teacher.pace][i.car?1:0];
+  say.pitch=1;
+  const current=()=>gen===audioGeneration&&utterance===say;
+  say.onstart=()=>{if(current())clearTimeout(startTimer)};
+  say.onend=()=>{if(current()){clearTimeout(startTimer);utterance=null;done()}};
+  const fail=()=>{
+    if(!current())return;
+    clearTimeout(startTimer);utterance=null;synth.cancel();fallback();
+  };
+  say.onerror=fail;
+  startTimer=setTimeout(()=>{if(current()&&!synth.speaking)fail()},2200);
+  try{synth.speak(say)}catch{fail()}
+}
+async function recording(i,question,gen,done){
+  const rate=speeds[teacher.pace][2];
   try{
-    // 在用户点按时立即启用声音，避免 iPhone 在网络请求后拒绝播放。
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
     if(AudioCtx){
       context??=new AudioCtx();
@@ -1063,22 +1165,21 @@ async function pronounce(i,question=false,explicit=false){
     if(gen!==audioGeneration)return;
     const src=clips[question?1:0];
     if(!context){
-      player.onended=done;player.src=src;await player.play();return;
+      player.onended=done;player.src=src;player.playbackRate=rate;
+      await player.play();return;
     }
     const bytes=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0));
     const buffer=await context.decodeAudioData(bytes.buffer);
     if(gen!==audioGeneration)return;
     const node=context.createBufferSource();
     node.buffer=buffer;
+    node.playbackRate.value=rate;
     node.connect(context.destination);
     node.onended=()=>{if(playing===node)playing=null;node.disconnect();done()};
     node.start();playing=node;
   }catch{
     if(gen!==audioGeneration)return;
-    if(!window.speechSynthesis){done();tell('请检查设备音量后点按重听');return}
-    const say=new SpeechSynthesisUtterance(question?promptFor(i):i.car?'这是'+i.zh+'。':titleOf(i));
-    say.lang=i.car?'zh-CN':'en-US';say.rate=.8;say.onend=done;say.onerror=done;
-    speechSynthesis.speak(say);
+    done();voiceStatus('播放失败，请检查网络或切换音色。');tell('请检查网络或切换音色后重听');
   }
 }
 function soundToggle(){
@@ -1185,12 +1286,14 @@ function parentCenter(){
   const list=filter===-1?items:items.filter(i=>i.index===filter);
   render(heading('家长中心',storageOK?'小登的学习数据仅保存在当前浏览器，不会上传。':'当前浏览器无法保存数据，关闭后进度会消失。')+tabs()+
     `<div class="stats">${stats.map(([name,v],i)=>`<div class="bg${i}">${name}<strong>${v}</strong></div>`).join('')}</div>
+    ${voicePanel()}
     <h2>小登的${unit}成长记录</h2><p>点击${unit}记录生活中的表现。答题只统计每道题的第一次选择。</p>
     ${filterBar()}<section class="records">${list.map(i=>`<button data-mark="${i.id}">${svg(i.id,'thumb '+background(i),false,true)}
       <span><b>${description(i)}</b><small>看卡 ${stat(i).seen} 次　首次选对 ${stat(i).correct} / ${stat(i).total}</small></span>
       <span class="stage">${level(i)?'L'+level(i)+' ':''}${stages[level(i)]}</span>${icon('next')}</button>`).join('')}</section>
     <p class="hint">L1 看过卡片 · L2 曾首次选对 · L3–L5 源自家长观察，仅作家庭学习参考。</p>
     <button class="danger" data-action="reset">清空本机${unit}记录</button>`,'parent');
+  refreshSpeakers();
 }
 function modal(title,body){
   stopSound();
@@ -1321,6 +1424,7 @@ function act(name){
 }
 function init(){
   loadProgress();soundToggle();
+  root.addEventListener('change',changeTeacher);
   const route=()=>navigate(location.hash==='#cars'?'cars':'home');
   route();window.addEventListener('hashchange',route);
   $('#audioSwitch').onclick=()=>{
@@ -1345,7 +1449,8 @@ function init(){
     const btn=e.target.closest('button');
     if(!btn||btn.disabled)return;
     const d=btn.dataset;
-    if(d.to)navigate(d.to);
+    if(d.demo)pronounce(all.get(sampleIds[d.demo]),!!d.ask,true,btn);
+    else if(d.to)navigate(d.to);
     else if(d.mode){carMode=d.mode==='cars';navigate(view)}
     else if(d.round!==undefined)begin(carMode,+d.round);
     else if(d.group!==undefined)begin(false,+d.group);
