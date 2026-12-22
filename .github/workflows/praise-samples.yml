@@ -15,21 +15,23 @@ jobs:
           . /tmp/tts/bin/activate
           pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -q kokoro==0.9.4 'misaki[zh]==0.9.4' 'transformers<4.53' 'numpy<2.3' soundfile
-      - name: Render two short audio samples
+      - name: Compare Mandarin voices for the short phrase
         run: |
           . /tmp/tts/bin/activate
           python - <<'PY'
           import base64, io, numpy as np, soundfile as sf, torch
           from kokoro import KPipeline
           torch.set_num_threads(2)
-          pipe = KPipeline(lang_code='z',repo_id='hexgrad/Kokoro-82M',device='cpu')
-          for voice in ('zf_xiaobei','zf_xiaoni'):
+          pipe = KPipeline(lang_code='z',repo_id='hexgrad/Kokoro-82M-v1.1-zh',device='cpu')
+          from huggingface_hub import list_repo_files
+          names=sorted(f[7:-3] for f in list_repo_files('hexgrad/Kokoro-82M-v1.1-zh') if f.startswith('voices/zf_') and f.endswith('.pt'))
+          for voice in names[:7]:
               parts = []
-              for _, phones, samples in pipe('登登，你真棒！',voice=voice,speed=0.94):
+              for _, phones, samples in pipe('登登，你真棒！',voice=voice,speed=0.97):
                   print(voice, phones)
                   parts.append(samples.numpy())
               out=io.BytesIO()
-              sf.write(out,np.concatenate(parts),24000,format='MP3',bitrate_mode='CONSTANT')
+              sf.write(out,np.concatenate(parts),24000,format='MP3',compression_level=0.34)
               encoded=base64.b64encode(out.getvalue()).decode()
               for i in range(0,len(encoded),1500):
                   print(voice+'-mp3:'+encoded[i:i+1500])
