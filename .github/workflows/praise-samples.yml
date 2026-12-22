@@ -1,0 +1,36 @@
+name: Render Mandarin praise samples
+on:
+  push:
+    branches: [audio/praise-samples-a242dbb]
+    paths: ['.github/workflows/praise-samples.yml']
+permissions: {}
+jobs:
+  samples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Set up CPU speech synthesis
+        run: |
+          python3 -m venv /tmp/tts
+          . /tmp/tts/bin/activate
+          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q kokoro==0.9.4 'misaki[zh]==0.9.4' 'transformers<4.53' 'numpy<2.3' soundfile
+      - name: Render two short audio samples
+        run: |
+          . /tmp/tts/bin/activate
+          python - <<'PY'
+          import base64, io, numpy as np, soundfile as sf, torch
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          pipe = KPipeline(lang_code='z',repo_id='hexgrad/Kokoro-82M',device='cpu')
+          for voice in ('zf_xiaobei','zf_xiaoni'):
+              parts = []
+              for _, phones, samples in pipe('登登，你真棒！',voice=voice,speed=0.94):
+                  print(voice, phones)
+                  parts.append(samples.numpy())
+              out=io.BytesIO()
+              sf.write(out,np.concatenate(parts),24000,format='MP3',bitrate_mode='CONSTANT')
+              encoded=base64.b64encode(out.getvalue()).decode()
+              for i in range(0,len(encoded),1500):
+                  print(voice+'-mp3:'+encoded[i:i+1500])
+          PY
