@@ -429,13 +429,6 @@ dialog h2{padding:0 20px}
 .teachers p,#voice-status{font-size:14px;color:var(--muted);margin:10px 0 0}
 #voice-status:empty{display:none}
 @media(max-width:600px){.teachers{padding:14px}.teacher-row label,.demos{flex-basis:100%}.demos button{flex:1;padding:8px 4px}}
-#cheer{position:fixed;inset:0;display:grid;place-items:center;z-index:20;pointer-events:none;user-select:none}
-.sticker{position:relative;display:grid;justify-items:center;gap:8px;animation:pop-up 1.9s both;filter:drop-shadow(0 8px 12px #3d483126)}
-.sticker span{display:grid;place-items:center;width:clamp(130px,35vw,184px);aspect-ratio:1;background:radial-gradient(circle,#fffdf2,#ffeb96);border:6px solid white;border-radius:50%;font-size:clamp(76px,21vw,108px);line-height:1}
-.sticker strong{background:#127953;color:white;border-radius:40px;border:4px solid white;padding:8px 20px;font-size:clamp(21px,5vw,28px);margin-top:-24px;transform:rotate(-3deg)}
-.sticker:before,.sticker:after{content:"✦";position:absolute;color:#ffb722;font-size:44px;-webkit-text-stroke:2px white;left:-13px;top:12%}
-.sticker:after{left:auto;right:-12px;top:36%;color:#39c988}
-@keyframes pop-up{0%{opacity:0;transform:scale(.45) rotate(-9deg)}15%{opacity:1;transform:scale(1.08) rotate(3deg)}26%,77%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-25px) scale(.93)}}
 .choices .tried{opacity:.58}
 .choices .hint-choice{outline:4px solid #f6bf44;outline-offset:2px;animation:invite .85s ease-in-out 2}
 @keyframes invite{50%{transform:translateY(-4px)}}
@@ -451,16 +444,47 @@ dialog h2{padding:0 20px}
 .kid-settings label{flex-basis:210px}
 .kid-settings button{border-radius:14px;padding:10px 14px;background:#fff1c4;color:#72520a;min-height:44px}
 @media(max-width:420px){.lesson .actions{gap:8px}.lesson .actions button{padding:0 12px}}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.paths button,.explore{background:#dcf5e7;color:#106d4d;border-radius:19px;padding:12px 4px;font-size:clamp(15px,2vw,19px)}
+.paths button{flex-direction:column;gap:2px;box-shadow:inset 0 -3px #23482a09}
+.paths button:nth-child(2),.explore{background:#ffefca;color:#8c5013}
+.paths button:last-child{background:#ece8ff;color:#664ca4}
+.paths small{font-size:clamp(11px,2vw,14px);color:inherit}
+.kitten{position:absolute;right:0;width:44%;height:100%}
+.kitten span,.kitten b{position:absolute;top:6%;left:1%;font-size:29px;animation:flit 5s ease-in-out infinite}
+.kitten b{top:50%;left:auto;right:6%;color:white;text-shadow:0 1px 4px #633d19;animation-delay:-2s}
+@keyframes flit{50%{transform:translate(10px,9px) rotate(18deg)}}
+[aria-busy=true]{opacity:.65;cursor:progress}
+.listen-row,.trail,.prizes{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap}
+.explore{padding:12px 18px;border-radius:28px;min-height:56px}
+.trail{margin:12px auto 0;width:fit-content;padding:0 18px;border-radius:40px;background:#fbf2d9;font-size:20px}
+.trail b{font-size:29px}
+.road .trail{position:relative;min-width:205px;gap:23px;margin-top:42px}
+.road .trail i{position:absolute;top:-31px;font-style:normal;font-size:26px;transition:left .7s ease-in-out}
+.kitten.sing b{animation:step-in .5s ease-out}
+.garage-link:active .toycar{transform:translateX(7px)}
+@media(max-width:500px){.flash .listen-row{gap:6px}.flash .listen-row button{padding:8px 12px;font-size:15px;gap:4px}}
+.trail span{filter:grayscale(1);opacity:.2}
+.trail .lit{opacity:1;filter:none;animation:step-in .45s ease-out}
+@keyframes step-in{from{opacity:.2;transform:translateY(-8px)}}
+.prizes{margin:12px auto;color:#147655;font-size:14px}
+.prizes svg{width:40px;height:40px}
+#cheer{position:fixed;inset:0;display:grid;justify-items:center;align-items:start;z-index:20;pointer-events:none;user-select:none;padding-top:clamp(78px,16vh,155px)}
+.sticker{position:relative;display:flex;align-items:center;gap:8px;padding:8px 22px 8px 9px;background:#fffff5;border:3px solid white;border-radius:55px;filter:drop-shadow(0 8px 12px #3d483126);animation:congrats 2.1s ease both}
+.sticker span{display:grid;place-items:center;width:64px;aspect-ratio:1;background:radial-gradient(circle,#fffdf2,#ffeb96);border-radius:50%;line-height:1;font-size:42px;animation:nod .65s ease-out both}
+.sticker strong{color:#126544;font-size:22px}
+.sticker:before,.sticker:after{content:"✦";position:absolute;color:#ffb722;-webkit-text-stroke:2px white;left:-13px;top:12%;animation:twinkle 1.4s ease both;font-size:32px}
+.sticker:after{left:auto;right:-12px;top:36%;color:#39c988}
+@keyframes congrats{0%{opacity:0;transform:translateY(16px) scale(.94)}18%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
+@keyframes nod{0%{transform:rotate(-22deg)}55%{transform:rotate(8deg) scale(1.08)}100%{transform:none}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}36%{opacity:1;transform:scale(1.1)}}
+body.still *,body.still *:before,body.still *:after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){body *,body *:before,body *:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 
-  <linearGradient id="fur" x2="0.2" y2="1"><stop stop-color="#ffcf65"/><stop offset="1" stop-color="#ff9935"/></linearGradient>
-  <linearGradient id="cream" x2=".2" y2="1"><stop stop-color="#fffdfa"/><stop offset="1" stop-color="#ffebc9"/></linearGradient>
-  <linearGradient id="deco-red" x2=".4" y2="1"><stop stop-color="#ff8a66"/><stop offset=".6" stop-color="#ff534b"/><stop offset="1" stop-color="#e83e40"/></linearGradient>
   <linearGradient id="brand-leaf" x2=".4" y2="1"><stop stop-color="#99dc51"/><stop offset="1" stop-color="#29af67"/></linearGradient>
-  <linearGradient id="mint" x2=".3" y2="1"><stop stop-color="#60e3cd"/><stop offset="1" stop-color="#10a890"/></linearGradient>
-  <linearGradient id="deco-blue" x2=".1" y2="1"><stop stop-color="#90ddff"/><stop offset="1" stop-color="#4993ed"/></linearGradient>
   <g id="deco-eye"><ellipse rx="8.3" ry="10.7" fill="#412d26"/><circle cx="-2.5" cy="-4.1" r="3" fill="#fff"/><circle cx="3" cy="4" r="1.4" fill="#98614c"/></g>
   <g id="face"><use href="#deco-eye" x="-33"/><use href="#deco-eye" x="33"/><g fill="#ff8876" opacity=".68"><ellipse cx="-49" cy="13" rx="11" ry="6"/><ellipse cx="49" cy="13" rx="11" ry="6"/></g><path d="M-10 12Q0 25 10 12" fill="none" stroke="#622f27" stroke-width="4.2" stroke-linecap="round"/></g>
   <g id="sprout"><path d="M0 7Q-2-12 12-21" fill="none" stroke="#30984c" stroke-width="7" stroke-linecap="round"/><path d="M0 -7Q-35 1 -39-27Q-6-31 0-7" fill="url(#brand-leaf)"/><path d="M4-13Q6-45 44-44Q44-14 4-13" fill="url(#brand-leaf)"/><path d="M12-21Q18-31 32-36M-8-12L-22-19" fill="none" stroke="#c4ee83" stroke-width="3" stroke-linecap="round"/></g>
@@ -470,45 +494,6 @@ dialog h2{padding:0 20px}
     <path d="M18 57Q20 34 45 41Q70 34 72 57Q74 78 45 78T18 57" fill="#fffbdc"/>
     <use href="#face" transform="translate(45 55) scale(.38)"/>
   </symbol>
-  <g id="catHead">
-    <path d="M-95-25Q-104-111-81-110Q-64-109-28-73H28Q73-119 87-108Q101-99 94-21" fill="url(#fur)"/>
-    <path d="M-83-48Q-90-101-77-94L-43-66M83-48Q90-101 77-94L43-66" fill="#ff8470"/>
-    <path d="M-108 3C-104-50-62-85 0-85S104-50 108 3C115 57 68 82 0 82S-115 57-108 3" fill="url(#fur)"/>
-    <g fill="#eb782b"><path d="M-10-84Q0-53 10-84Q0-86-10-84M-41-79Q-21-52-25-82M41-79Q21-52 25-82M-106-9Q-71 0-108 7M-108 15Q-77 20-105 30M106-9Q71 0 108 7M108 15Q77 20 105 30"/></g>
-    <path d="M-98 46C-85 6-52 37-27 9Q0-15 27 9C52 37 85 6 98 46Q78 82 0 82T-98 46" fill="url(#cream)"/>
-    <g fill="#ff8271"><ellipse cx="-65" cy="20" rx="18" ry="11"/><ellipse cx="65" cy="20" rx="18" ry="11"/></g>
-    <g fill="none" stroke-width="3.6" stroke-linecap="round"><path d="M-74 21l4-5m6 6 4-5m119 4 4-5m6 6 4-5" stroke="#ffb195"/><path d="M-88 16l-29-5m31 18-28 6M88 16l29-5M86 29l28 6" stroke="#815337"/>
-    <path d="M-55-23q7-6 15-3m80 0q8-3 15 3" stroke="#925130" stroke-width="5"/></g>
-    <use href="#deco-eye" transform="translate(-44 2) scale(1.45)"/><use href="#deco-eye" transform="translate(44 2) scale(1.45)"/>
-    <path d="M-17 25Q0 22 17 25C16 56-14 58-17 25" fill="#612f27"/>
-    <path d="M-11 41Q-6 31 12 36Q4 55-11 41" fill="#ff8682"/>
-    <path d="M-23 18Q-13 30 0 16Q13 30 23 18" fill="none" stroke="#592f20" stroke-linecap="round" stroke-width="4.5"/>
-    <path d="M-8 10Q-11 4 0 5T8 10Q0 22-8 10" fill="#69402f"/>
-    <use href="#sprout" transform="translate(-4 -84) scale(.87)"/>
-  </g>
-
-  <g id="deco-star"><path d="M-5-16Q0-28 5-16L9-9L18-7Q29-5 20 4L14 10L15 18Q16 28 5 22L0 19L-8 23Q-17 27-15 16L-14 9L-21 2Q-28-6-17-8L-9-9Z" fill="#ffca3e"/></g>
-  <g id="spark"><path d="M0-15Q2-2 13 0Q2 3 0 15Q-3 2-13 0Q-3-3 0-15" fill="currentColor"/></g>
-  <g id="deco-flower"><path d="M0 3L1 32Q4 17 17 18Q17 28 2 29" stroke="#57b067" fill="#57b067" stroke-width="3"/>
-    <g fill="#fffefa"><circle cy="-9" r="7"/><circle cx="9" cy="-2" r="7"/><circle cx="-9" cy="-2" r="7"/><circle cx="6" cy="8" r="7"/><circle cx="-6" cy="8" r="7"/></g><circle r="6" fill="#ffbc2b"/>
-  </g>
-  <g id="deco-cloud"><path d="M4 0Q-7-32 26-33C37-84 100-82 108-43Q144-54 149-25Q174-28 179 0Z" fill="white" opacity=".88"/></g>
-  <g id="bush"><path d="M-2 0Q-65-30-58-57Q-41-76-17-29Q-41-113-9-114Q18-109 10-48Q27-89 47-78Q65-60 21-24Q65-44 67-24Q67-1-2 0" fill="currentColor"/><path d="M0-6L-6-82M0-10L36-61M0-7L-39-41" stroke="#fff" opacity=".28" fill="none" stroke-width="4" stroke-linecap="round"/></g>
-
-<symbol id="red" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#ed393d"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="yellow" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#ffdd18"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="blue" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#287be9"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="green" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#26b561"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="purple" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#9855d7"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="pink" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#ff91bd"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="black" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#17191e"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="white" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#ffffff"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="brown" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#955c32"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-
-<symbol id="color-orange" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#ff8200"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="color-gray" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#83868b"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="color-sky-blue" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="#77caff"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></symbol>
-
 </defs></svg>
 
 <header><div class="bar wrap">
@@ -951,7 +936,7 @@ const storageKey='xiaodeng_study.dengdeng.v2';
 const oldKey='xiaodeng_study.yaya.learning.v1';
 const legacyIds=['cat','dog','rabbit','apple','banana','orange','ball','cup','book'];
 const blank=()=>({seen:0,total:0,correct:0,last:0,miss:false,observed:[false,false,false]});
-let data={auto:true,progress:{}},storageOK=true,view='home',session=null;
+let data={auto:true,progress:{},stars:[]},storageOK=true,view='home',session=null;
 let filter=-1,carMode=false,toastID,audioGeneration=0;
 const player=new Audio();
 function loadProgress(){
@@ -960,6 +945,10 @@ function loadProgress(){
     const saved=current||JSON.parse(localStorage.getItem(oldKey));
     if(!saved)return;
     data.auto=saved.auto!==false;
+    data.quiet=!!saved.quiet;
+    data.still=!!saved.still;
+    data.music=!!saved.music;
+    data.stars=Array.isArray(saved.stars)?saved.stars.filter(id=>all.has(id)):[];
     const rows=current?saved.progress:Object.fromEntries(legacyIds.map((id,n)=>[id,saved.progress?.[n]]));
     for(const [id,row] of Object.entries(rows||{})){
       if(!all.has(id)||!row||!['seen','total','correct','last'].every(k=>Number.isSafeInteger(row[k])&&row[k]>=0))continue;
@@ -987,7 +976,7 @@ function level(i){
 function suggested(car){
   return bank(car).filter(i=>stat(i).seen).sort((a,b)=>Number(stat(b).miss)-Number(stat(a).miss)||stat(a).last-stat(b).last).slice(0,roundSize(car));
 }
-const roundSize=car=>car?5:10;
+const roundSize=car=>car?5:3;
 function draw(items){
   // 先洗牌，再按是否见过、完成次数分层。同层保留随机顺序。
   const count=roundSize(items[0].car);
@@ -1025,7 +1014,40 @@ const shuffle=arr=>{
 };
 // 图鉴和家长页仅加载视口附近的图集。首页缩略图共用一个文件。
 const covers = {"new-hero":["home.webp",0,0,944,944,512],"new-car":["home.webp",512,0,944,944,144],"cn-volkswagen":["home.webp",656,0,944,944,144],"cn-bmw":["home.webp",800,0,944,944,144],"cn-byd":["home.webp",512,144,944,944,144],"rabbit":["home.webp",656,144,944,944,144],"dog":["home.webp",800,144,944,944,144],"banana":["home.webp",512,288,944,944,144],"apple":["home.webp",656,288,944,944,144],"cup":["home.webp",800,288,944,944,144],"ball":["home.webp",0,512,944,944,144],"bus":["home.webp",144,512,944,944,144],"car":["home.webp",288,512,944,944,144],"milk":["home.webp",432,512,944,944,144],"bread":["home.webp",576,512,944,944,144],"rainbow":["home.webp",720,512,944,944,144],"tree":["home.webp",0,656,944,944,144],"ear":["home.webp",144,656,944,944,144],"hand":["home.webp",288,656,944,944,144],"hat":["home.webp",432,656,944,944,144],"shirt":["home.webp",576,656,944,944,144],"fish":["home.webp",720,656,944,944,144],"whale":["home.webp",0,800,944,944,144]};
-const pictures = {"cat":["words-0.webp",0,0,1152,864],"dog":["words-0.webp",288,0,1152,864],"rabbit":["words-0.webp",576,0,1152,864],"panda":["words-0.webp",864,0,1152,864],"lion":["words-0.webp",0,288,1152,864],"tiger":["words-0.webp",288,288,1152,864],"monkey":["words-0.webp",576,288,1152,864],"elephant":["words-0.webp",864,288,1152,864],"giraffe":["words-0.webp",0,576,1152,864],"horse":["words-0.webp",288,576,1152,864],"cow":["words-0.webp",576,576,1152,864],"sheep":["words-0.webp",864,576,1152,864],"pig":["words-1.webp",0,0,1152,864],"duck":["words-1.webp",288,0,1152,864],"chicken":["words-1.webp",576,0,1152,864],"goose":["words-1.webp",864,0,1152,864],"zebra":["words-1.webp",0,288,1152,864],"bear":["words-1.webp",288,288,1152,864],"fox":["words-1.webp",576,288,1152,864],"squirrel":["words-1.webp",864,288,1152,864],"mouse":["words-1.webp",0,576,1152,864],"frog":["words-1.webp",288,576,1152,864],"snail":["words-1.webp",576,576,1152,864],"penguin":["words-1.webp",864,576,1152,864],"apple":["words-2.webp",0,0,1152,864],"banana":["words-2.webp",288,0,1152,864],"orange":["words-2.webp",576,0,1152,864],"grapes":["words-2.webp",864,0,1152,864],"pear":["words-2.webp",0,288,1152,864],"peach":["words-2.webp",288,288,1152,864],"strawberry":["words-2.webp",576,288,1152,864],"watermelon":["words-2.webp",864,288,1152,864],"pineapple":["words-2.webp",0,576,1152,864],"cherries":["words-2.webp",288,576,1152,864],"kiwi":["words-2.webp",576,576,1152,864],"mango":["words-2.webp",864,576,1152,864],"blueberries":["words-3.webp",0,0,1152,864],"lemon":["words-3.webp",288,0,1152,864],"dragon-fruit":["words-3.webp",576,0,1152,864],"lychee":["words-3.webp",864,0,1152,864],"coconut":["words-3.webp",0,288,1152,864],"avocado":["words-3.webp",288,288,1152,864],"mandarin":["words-3.webp",576,288,1152,864],"pomelo":["words-3.webp",864,288,1152,864],"ball":["words-3.webp",0,576,1152,864],"cup":["words-3.webp",288,576,1152,864],"book":["words-3.webp",576,576,1152,864],"chair":["words-3.webp",864,576,1152,864],"bed":["words-4.webp",0,0,1152,864],"clock":["words-4.webp",288,0,1152,864],"key":["words-4.webp",576,0,1152,864],"umbrella":["words-4.webp",864,0,1152,864],"toothbrush":["words-4.webp",0,288,1152,864],"pencil":["words-4.webp",288,288,1152,864],"pen":["words-4.webp",576,288,1152,864],"eraser":["words-4.webp",864,288,1152,864],"ruler":["words-4.webp",0,576,1152,864],"scissors":["words-4.webp",288,576,1152,864],"notebook":["words-4.webp",576,576,1152,864],"crayons":["words-4.webp",864,576,1152,864],"backpack":["words-5.webp",0,0,1152,864],"spoon":["words-5.webp",288,0,1152,864],"fork":["words-5.webp",576,0,1152,864],"plate":["words-5.webp",864,0,1152,864],"bowl":["words-5.webp",0,288,1152,864],"chopsticks":["words-5.webp",288,288,1152,864],"water-bottle":["words-5.webp",576,288,1152,864],"comb":["words-5.webp",864,288,1152,864],"soap":["words-5.webp",0,576,1152,864],"towel":["words-5.webp",288,576,1152,864],"toothpaste":["words-5.webp",576,576,1152,864],"mirror":["words-5.webp",864,576,1152,864],"shower":["words-6.webp",0,0,1152,864],"broom":["words-6.webp",288,0,1152,864],"bucket":["words-6.webp",576,0,1152,864],"trash-can":["words-6.webp",864,0,1152,864],"table":["words-6.webp",0,288,1152,864],"sofa":["words-6.webp",288,288,1152,864],"pillow":["words-6.webp",576,288,1152,864],"blanket":["words-6.webp",864,288,1152,864],"lamp":["words-6.webp",0,576,1152,864],"door":["words-6.webp",288,576,1152,864],"window":["words-6.webp",576,576,1152,864],"fan":["words-6.webp",864,576,1152,864],"television":["words-7.webp",0,0,1152,864],"car":["words-7.webp",288,0,1152,864],"bus":["words-7.webp",576,0,1152,864],"truck":["words-7.webp",864,0,1152,864],"taxi":["words-7.webp",0,288,1152,864],"fire-truck":["words-7.webp",288,288,1152,864],"police-car":["words-7.webp",576,288,1152,864],"train":["words-7.webp",864,288,1152,864],"airplane":["words-7.webp",0,576,1152,864],"bicycle":["words-7.webp",288,576,1152,864],"ambulance":["words-7.webp",576,576,1152,864],"school-bus":["words-7.webp",864,576,1152,864],"motorcycle":["words-8.webp",0,0,1152,864],"kick-scooter":["words-8.webp",288,0,1152,864],"tricycle":["words-8.webp",576,0,1152,864],"skateboard":["words-8.webp",864,0,1152,864],"tractor":["words-8.webp",0,288,1152,864],"excavator":["words-8.webp",288,288,1152,864],"dump-truck":["words-8.webp",576,288,1152,864],"cement-mixer":["words-8.webp",864,288,1152,864],"garbage-truck":["words-8.webp",0,576,1152,864],"helicopter":["words-8.webp",288,576,1152,864],"subway":["words-8.webp",576,576,1152,864],"high-speed-train":["words-8.webp",864,576,1152,864],"sailboat":["words-9.webp",0,0,1152,864],"bread":["words-9.webp",288,0,1152,864],"milk":["words-9.webp",576,0,1152,864],"egg":["words-9.webp",864,0,1152,864],"rice":["words-9.webp",0,288,1152,864],"noodles":["words-9.webp",288,288,1152,864],"cake":["words-9.webp",576,288,1152,864],"carrot":["words-9.webp",864,288,1152,864],"corn":["words-9.webp",0,576,1152,864],"tomato":["words-9.webp",288,576,1152,864],"pizza":["words-9.webp",576,576,1152,864],"hamburger":["words-9.webp",864,576,1152,864],"sandwich":["words-10.webp",0,0,1152,864],"fries":["words-10.webp",288,0,1152,864],"dumplings":["words-10.webp",576,0,1152,864],"steamed-bun":["words-10.webp",864,0,1152,864],"soup":["words-10.webp",0,288,1152,864],"cookie":["words-10.webp",288,288,1152,864],"chocolate":["words-10.webp",576,288,1152,864],"ice-cream":["words-10.webp",864,288,1152,864],"candy":["words-10.webp",0,576,1152,864],"potato":["words-10.webp",288,576,1152,864],"cucumber":["words-10.webp",576,576,1152,864],"broccoli":["words-10.webp",864,576,1152,864],"cabbage":["words-11.webp",0,0,1152,864],"peas":["words-11.webp",288,0,1152,864],"mushroom":["words-11.webp",576,0,1152,864],"onion":["words-11.webp",864,0,1152,864],"pumpkin":["words-11.webp",0,288,1152,864],"eggplant":["words-11.webp",288,288,1152,864],"lettuce":["words-11.webp",576,288,1152,864],"yogurt":["words-11.webp",864,288,1152,864],"water":["words-11.webp",0,576,1152,864],"sun":["words-11.webp",288,576,1152,864],"moon":["words-11.webp",576,576,1152,864],"star":["words-11.webp",864,576,1152,864],"cloud":["words-12.webp",0,0,1152,864],"rain":["words-12.webp",288,0,1152,864],"snow":["words-12.webp",576,0,1152,864],"tree":["words-12.webp",864,0,1152,864],"flower":["words-12.webp",0,288,1152,864],"rainbow":["words-12.webp",288,288,1152,864],"mountain":["words-12.webp",576,288,1152,864],"river":["words-12.webp",864,288,1152,864],"lake":["words-12.webp",0,576,1152,864],"ocean":["words-12.webp",288,576,1152,864],"beach":["words-12.webp",576,576,1152,864],"grass":["words-12.webp",864,576,1152,864],"leaf":["words-13.webp",0,0,1152,864],"rock":["words-13.webp",288,0,1152,864],"sand":["words-13.webp",576,0,1152,864],"ice":["words-13.webp",864,0,1152,864],"lightning":["words-13.webp",0,288,1152,864],"sunset":["words-13.webp",288,288,1152,864],"eye":["words-13.webp",576,288,1152,864],"ear":["words-13.webp",864,288,1152,864],"nose":["words-13.webp",0,576,1152,864],"mouth":["words-13.webp",288,576,1152,864],"tooth":["words-13.webp",576,576,1152,864],"tongue":["words-13.webp",864,576,1152,864],"hand":["words-14.webp",0,0,1152,864],"foot":["words-14.webp",288,0,1152,864],"leg":["words-14.webp",576,0,1152,864],"hair":["words-14.webp",864,0,1152,864],"eyebrow":["words-14.webp",0,288,1152,864],"cheek":["words-14.webp",288,288,1152,864],"chin":["words-14.webp",576,288,1152,864],"forehead":["words-14.webp",864,288,1152,864],"arm":["words-14.webp",0,576,1152,864],"thumb":["words-14.webp",288,576,1152,864],"fist":["words-14.webp",576,576,1152,864],"knee":["words-14.webp",864,576,1152,864],"toes":["words-15.webp",0,0,1152,864],"smile":["words-15.webp",288,0,1152,864],"laugh":["words-15.webp",576,0,1152,864],"cry":["words-15.webp",864,0,1152,864],"sleep":["words-15.webp",0,288,1152,864],"walk":["words-15.webp",288,288,1152,864],"run":["words-15.webp",576,288,1152,864],"jump":["words-15.webp",864,288,1152,864],"clap":["words-15.webp",0,576,1152,864],"drink":["words-15.webp",288,576,1152,864],"eat":["words-15.webp",576,576,1152,864],"brush-your-teeth":["words-15.webp",864,576,1152,864],"wash-your-hands":["words-16.webp",0,0,1152,864],"hat":["words-16.webp",288,0,1152,864],"shirt":["words-16.webp",576,0,1152,864],"pants":["words-16.webp",864,0,1152,864],"dress":["words-16.webp",0,288,1152,864],"coat":["words-16.webp",288,288,1152,864],"scarf":["words-16.webp",576,288,1152,864],"socks":["words-16.webp",864,288,1152,864],"shoe":["words-16.webp",0,576,1152,864],"gloves":["words-16.webp",288,576,1152,864],"jacket":["words-16.webp",576,576,1152,864],"sweater":["words-16.webp",864,576,1152,864],"shorts":["words-17.webp",0,0,1152,864],"skirt":["words-17.webp",288,0,1152,864],"jeans":["words-17.webp",576,0,1152,864],"pajamas":["words-17.webp",864,0,1152,864],"raincoat":["words-17.webp",0,288,1152,864],"boots":["words-17.webp",288,288,1152,864],"sandals":["words-17.webp",576,288,1152,864],"slippers":["words-17.webp",864,288,1152,864],"sneakers":["words-17.webp",0,576,1152,864],"helmet":["words-17.webp",288,576,1152,864],"glasses":["words-17.webp",576,576,1152,864],"watch":["words-17.webp",864,576,1152,864],"fish":["words-18.webp",0,0,1152,864],"whale":["words-18.webp",288,0,1152,864],"dolphin":["words-18.webp",576,0,1152,864],"shark":["words-18.webp",864,0,1152,864],"octopus":["words-18.webp",0,288,1152,864],"crab":["words-18.webp",288,288,1152,864],"turtle":["words-18.webp",576,288,1152,864],"shrimp":["words-18.webp",864,288,1152,864],"jellyfish":["words-18.webp",0,576,1152,864],"starfish":["words-18.webp",288,576,1152,864],"seahorse":["words-18.webp",576,576,1152,864],"squid":["words-18.webp",864,576,1152,864],"lobster":["words-19.webp",0,0,1152,288],"seal":["words-19.webp",288,0,1152,288],"cn-byd":["cars-0.webp",0,0,1440,1152],"cn-geely":["cars-0.webp",288,0,1440,1152],"cn-changan":["cars-0.webp",576,0,1440,1152],"cn-chery":["cars-0.webp",864,0,1440,1152],"cn-hongqi":["cars-0.webp",1152,0,1440,1152],"cn-wuling":["cars-0.webp",0,288,1440,1152],"cn-great-wall":["cars-0.webp",288,288,1440,1152],"cn-dongfeng":["cars-0.webp",576,288,1440,1152],"cn-trumpchi":["cars-0.webp",864,288,1440,1152],"cn-roewe":["cars-0.webp",1152,288,1440,1152],"cn-nio":["cars-0.webp",0,576,1440,1152],"cn-xpeng":["cars-0.webp",288,576,1440,1152],"cn-li-auto":["cars-0.webp",576,576,1440,1152],"cn-xiaomi":["cars-0.webp",864,576,1440,1152],"cn-aito":["cars-0.webp",1152,576,1440,1152],"cn-zeekr":["cars-0.webp",0,864,1440,1152],"cn-lynk-and-co":["cars-0.webp",288,864,1440,1152],"cn-denza":["cars-0.webp",576,864,1440,1152],"cn-aion":["cars-0.webp",864,864,1440,1152],"cn-tank":["cars-0.webp",1152,864,1440,1152],"cn-volkswagen":["cars-1.webp",0,0,1440,1152],"cn-bmw":["cars-1.webp",288,0,1440,1152],"cn-mercedes-benz":["cars-1.webp",576,0,1440,1152],"cn-audi":["cars-1.webp",864,0,1440,1152],"cn-porsche":["cars-1.webp",1152,0,1440,1152],"cn-skoda":["cars-1.webp",0,288,1440,1152],"cn-volvo":["cars-1.webp",288,288,1440,1152],"cn-peugeot":["cars-1.webp",576,288,1440,1152],"cn-citroen":["cars-1.webp",864,288,1440,1152],"cn-renault":["cars-1.webp",1152,288,1440,1152],"cn-toyota":["cars-1.webp",0,576,1440,1152],"cn-honda":["cars-1.webp",288,576,1440,1152],"cn-nissan":["cars-1.webp",576,576,1440,1152],"cn-mazda":["cars-1.webp",864,576,1440,1152],"cn-lexus":["cars-1.webp",1152,576,1440,1152],"cn-suzuki":["cars-1.webp",0,864,1440,1152],"cn-subaru":["cars-1.webp",288,864,1440,1152],"cn-mitsubishi":["cars-1.webp",576,864,1440,1152],"cn-kia":["cars-1.webp",864,864,1440,1152],"cn-hyundai":["cars-1.webp",1152,864,1440,1152],"cn-tesla":["cars-2.webp",0,0,1440,1152],"cn-buick":["cars-2.webp",288,0,1440,1152],"cn-ford":["cars-2.webp",576,0,1440,1152],"cn-cadillac":["cars-2.webp",864,0,1440,1152],"cn-chevrolet":["cars-2.webp",1152,0,1440,1152],"cn-jeep":["cars-2.webp",0,288,1440,1152],"cn-land-rover":["cars-2.webp",288,288,1440,1152],"cn-mini":["cars-2.webp",576,288,1440,1152],"cn-ferrari":["cars-2.webp",864,288,1440,1152],"cn-lamborghini":["cars-2.webp",1152,288,1440,1152],"cn-haval":["cars-2.webp",0,576,1440,1152],"cn-wey":["cars-2.webp",288,576,1440,1152],"cn-ora":["cars-2.webp",576,576,1440,1152],"cn-baojun":["cars-2.webp",864,576,1440,1152],"cn-mg":["cars-2.webp",1152,576,1440,1152],"cn-maxus":["cars-2.webp",0,864,1440,1152],"cn-bestune":["cars-2.webp",288,864,1440,1152],"cn-jetta":["cars-2.webp",576,864,1440,1152],"cn-jetour":["cars-2.webp",864,864,1440,1152],"cn-exeed":["cars-2.webp",1152,864,1440,1152],"cn-leapmotor":["cars-3.webp",0,0,1440,1152],"cn-deepal":["cars-3.webp",288,0,1440,1152],"cn-avatr":["cars-3.webp",576,0,1440,1152],"cn-voyah":["cars-3.webp",864,0,1440,1152],"cn-im":["cars-3.webp",1152,0,1440,1152],"cn-arcfox":["cars-3.webp",0,288,1440,1152],"cn-yangwang":["cars-3.webp",288,288,1440,1152],"cn-fangchengbao":["cars-3.webp",576,288,1440,1152],"cn-luxeed":["cars-3.webp",864,288,1440,1152],"cn-onvo":["cars-3.webp",1152,288,1440,1152],"cn-faw":["cars-3.webp",0,576,1440,1152],"cn-jac":["cars-3.webp",288,576,1440,1152],"cn-jmc":["cars-3.webp",576,576,1440,1152],"cn-foton":["cars-3.webp",864,576,1440,1152],"cn-haima":["cars-3.webp",1152,576,1440,1152],"cn-venucia":["cars-3.webp",0,864,1440,1152],"cn-baic-motor":["cars-3.webp",288,864,1440,1152],"cn-yutong":["cars-3.webp",576,864,1440,1152],"cn-king-long":["cars-3.webp",864,864,1440,1152],"cn-sinotruk":["cars-3.webp",1152,864,1440,1152],"cn-bentley":["cars-4.webp",0,0,1440,1152],"cn-rolls-royce":["cars-4.webp",288,0,1440,1152],"cn-aston-martin":["cars-4.webp",576,0,1440,1152],"cn-mclaren":["cars-4.webp",864,0,1440,1152],"cn-maserati":["cars-4.webp",1152,0,1440,1152],"cn-bugatti":["cars-4.webp",0,288,1440,1152],"cn-lotus":["cars-4.webp",288,288,1440,1152],"cn-jaguar":["cars-4.webp",576,288,1440,1152],"cn-maybach":["cars-4.webp",864,288,1440,1152],"cn-alfa-romeo":["cars-4.webp",1152,288,1440,1152],"cn-lincoln":["cars-4.webp",0,576,1440,1152],"cn-dodge":["cars-4.webp",288,576,1440,1152],"cn-hummer":["cars-4.webp",576,576,1440,1152],"cn-chrysler":["cars-4.webp",864,576,1440,1152],"cn-fiat":["cars-4.webp",1152,576,1440,1152],"cn-smart":["cars-4.webp",0,864,1440,1152],"cn-acura":["cars-4.webp",288,864,1440,1152],"cn-infiniti":["cars-4.webp",576,864,1440,1152],"cn-isuzu":["cars-4.webp",864,864,1440,1152],"cn-genesis":["cars-4.webp",1152,864,1440,1152]};
+// 每行是一个 288px 方格图集，按从左到右、从上到下排列。
+const pictures={};
+function sheet(file,columns,ids){
+  const keys=ids.split(' ');
+  keys.forEach((id,k)=>{
+    if(id!=='-')pictures[id]=[file,k%columns*288,Math.floor(k/columns)*288,columns*288,keys.length/columns*288];
+  });
+}
+sheet('words-0.webp',4,'cat dog rabbit panda lion tiger monkey elephant giraffe horse cow sheep');
+sheet('words-1.webp',4,'pig duck chicken goose zebra bear fox squirrel mouse frog snail penguin');
+sheet('words-2.webp',4,'apple banana orange grapes pear peach strawberry watermelon pineapple cherries kiwi mango');
+sheet('words-3.webp',4,'blueberries lemon dragon-fruit lychee coconut avocado mandarin pomelo ball cup book chair');
+sheet('words-4.webp',4,'bed clock key umbrella toothbrush pencil pen eraser ruler scissors notebook crayons');
+sheet('words-5.webp',4,'backpack spoon fork plate bowl chopsticks water-bottle comb soap towel toothpaste mirror');
+sheet('words-6.webp',4,'shower broom bucket trash-can table sofa pillow blanket lamp door window fan');
+sheet('words-7.webp',4,'television car bus truck taxi fire-truck police-car train airplane bicycle ambulance school-bus');
+sheet('words-8.webp',4,'motorcycle kick-scooter tricycle skateboard tractor excavator dump-truck cement-mixer garbage-truck helicopter subway high-speed-train');
+sheet('words-9.webp',4,'sailboat bread milk egg rice noodles cake carrot corn tomato pizza hamburger');
+sheet('words-10.webp',4,'sandwich fries dumplings steamed-bun soup cookie chocolate ice-cream candy potato cucumber broccoli');
+sheet('words-11.webp',4,'cabbage peas mushroom onion pumpkin eggplant lettuce yogurt water sun moon star');
+sheet('words-12.webp',4,'cloud rain snow tree flower rainbow mountain river lake ocean beach grass');
+sheet('words-13.webp',4,'leaf rock sand ice lightning sunset eye ear nose mouth tooth tongue');
+sheet('words-14.webp',4,'hand foot leg hair eyebrow cheek chin forehead arm thumb fist knee');
+sheet('words-15.webp',4,'toes smile laugh cry sleep walk run jump clap drink eat brush-your-teeth');
+sheet('words-16.webp',4,'wash-your-hands hat shirt pants dress coat scarf socks shoe gloves jacket sweater');
+sheet('words-17.webp',4,'shorts skirt jeans pajamas raincoat boots sandals slippers sneakers helmet glasses watch');
+sheet('words-18.webp',4,'fish whale dolphin shark octopus crab turtle shrimp jellyfish starfish seahorse squid');
+sheet('words-19.webp',4,'lobster seal - -');
+sheet('cars-0.webp',5,'cn-byd cn-geely cn-changan cn-chery cn-hongqi cn-wuling cn-great-wall cn-dongfeng cn-trumpchi cn-roewe cn-nio cn-xpeng cn-li-auto cn-xiaomi cn-aito cn-zeekr cn-lynk-and-co cn-denza cn-aion cn-tank');
+sheet('cars-1.webp',5,'cn-volkswagen cn-bmw cn-mercedes-benz cn-audi cn-porsche cn-skoda cn-volvo cn-peugeot cn-citroen cn-renault cn-toyota cn-honda cn-nissan cn-mazda cn-lexus cn-suzuki cn-subaru cn-mitsubishi cn-kia cn-hyundai');
+sheet('cars-2.webp',5,'cn-tesla cn-buick cn-ford cn-cadillac cn-chevrolet cn-jeep cn-land-rover cn-mini cn-ferrari cn-lamborghini cn-haval cn-wey cn-ora cn-baojun cn-mg cn-maxus cn-bestune cn-jetta cn-jetour cn-exeed');
+sheet('cars-3.webp',5,'cn-leapmotor cn-deepal cn-avatr cn-voyah cn-im cn-arcfox cn-yangwang cn-fangchengbao cn-luxeed cn-onvo cn-faw cn-jac cn-jmc cn-foton cn-haima cn-venucia cn-baic-motor cn-yutong cn-king-long cn-sinotruk');
+sheet('cars-4.webp',5,'cn-bentley cn-rolls-royce cn-aston-martin cn-mclaren cn-maserati cn-bugatti cn-lotus cn-jaguar cn-maybach cn-alfa-romeo cn-lincoln cn-dodge cn-hummer cn-chrysler cn-fiat cn-smart cn-acura cn-infiniti cn-isuzu cn-genesis');
+
 const observer = window.IntersectionObserver && new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
     if(!isIntersecting || !target.isConnected)continue;
@@ -1033,9 +1055,10 @@ const observer = window.IntersectionObserver && new IntersectionObserver(entries
     observer.unobserve(target);
   }
 },{rootMargin:'350px 0px'});
+const swatches={'red': '#ed393d', 'yellow': '#ffdd18', 'blue': '#287be9', 'green': '#26b561', 'purple': '#9855d7', 'pink': '#ff91bd', 'black': '#17191e', 'white': '#ffffff', 'brown': '#955c32', 'color-orange': '#ff8200', 'color-gray': '#83868b', 'color-sky-blue': '#77caff'};
 function svg(id,cls='',cover=false,lazy=false){
   const entry=(cover || id==='new-car')?covers[id]:pictures[id];
-  if(!entry)return '<svg aria-hidden="true" class="'+cls+' shot" viewBox="0 0 240 240"><use href="#'+id+'"/></svg>';
+  if(!entry)return '<svg aria-hidden="true" class="'+cls+' shot" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="'+swatches[id]+'"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></svg>';
   const [file,x,y,w,h,size=288]=entry;
   const attr=lazy && observer?'data-src':'href';
   const hero=id==='new-hero';
@@ -1150,6 +1173,7 @@ function changeTeacher(event){
 }
 function stopSound(){
   audioGeneration++;
+  park?.silence();
   clearTimeout(startTimer);
   if(utterance){utterance=null;synth.cancel()}
   if(playing){playing.stop();playing=null}
@@ -1229,10 +1253,11 @@ function render(html,tab='home'){
   clearReward();
   stopSound();
   view=tab;
+  park?.leave();
   $('nav').innerHTML=menu.map(([id,symbol,title])=>`<button data-to="${id}" ${view===id?'aria-current="page"':''}>${icon(symbol)}${title}</button>`).join('');
   $('#parent').innerHTML=icon('user')+'家长中心';
   $('#parent').classList.toggle('active',view==='parent');
-  document.title='登登英语 · '+(menu.find(item=>item[0]===view)?.[2]||({parent:'家长中心',lesson:session?.car?'中文认车标':'单词学习',quiz:'听音找图',finish:'完成学习'})[view]);
+  document.title='登登英语 · '+(menu.find(item=>item[0]===view)?.[2]||({parent:'家长中心',lesson:session?.car?'中文认车标':'单词学习',quiz:'听音找图',finish:'完成学习',park:'游戏乐园'})[view]);
   observer?.disconnect();
   root.innerHTML=html;
   if(observer)root.querySelectorAll('image[data-src]').forEach(el=>observer.observe(el));
@@ -1251,12 +1276,18 @@ function home(){
 
   render(`<section class="hero">
     <div class="scenery">${svg('new-hero','',true)}</div><div class="welcome">
-      <div class="tag">${icon('sun')}随机学习 · 每轮 10 个词</div>
-      <h1>登登，学<em>英语</em>啦！</h1>
-      <p>听听单词的声音，<span>找出对应的图片。</span></p>
-      <button class="primary start" data-round="-1">${icon('play')}${!n?'开始学习':n===english.length?'再学一轮':'继续学习'}</button>
+      <button class="tag" style="min-height:38px" data-play="sound">${icon('sound')} 听声猜动物</button>
+      <h1>谁在<em>叫呀？</em></h1>
+      <p>跟小橘去草地找朋友</p>
+      <button class="primary start" data-play="garden">${icon('play')}去找小猫</button>
     </div>
+    <button class="kitten" data-play="meow" aria-label="听小橘叫"><span><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><path fill="#f8a52c" stroke="#844622" stroke-width="2" d="M20 21Q-2 -8 4 14Q5 23 12 22Q1 35 14 33L20 23Q31 42 33 29L29 22Q39 18 36 6Q29 4 20 21Z"/><path d="M19 27L20 19L15 10M20 19L27 11" stroke="#522e12" stroke-width="2" fill="none"/></svg></span><b>♫</b></button>
   </section>
+  <div class="paths">
+    <button data-round="-1">${icon('play')}${n?'继续学习':'开始学习'}<small>每轮 3 个词</small></button>
+    <button data-play="park">${icon('sprout')}游戏乐园<small>捉迷藏 · 喂动物</small></button>
+    <button data-play="book">${icon('heart')}贴纸书<small>已收集 ${data.stars.filter(id=>!all.get(id).car).length} 张</small></button>
+  </div>
   <button class="garage-link" data-to="cars">
     ${svg('new-car','toycar')}
     <span class="garage-title">小登汽车馆<small>中文认车标 · 已认识 ${seen(cars)} / ${cars.length}</small></span>
@@ -1295,10 +1326,10 @@ function library(){
   const items=filter===-1?bank(carMode):groups[filter].items;
 
   const title=carMode?'小登汽车馆':'登登的单词图鉴';
-  const sub=carMode?'100 个品牌 · 每轮随机认 5 个车标':'242 个词条 · 点图听发音，选主题随机学 10 个。';
+  const sub=carMode?'100 个品牌 · 每轮随机认 5 个车标':'242 个词条 · 点图听发音，选主题随机学 3 个。';
   const feature=carMode?`<div class="garage-head">${svg('new-car','toycar')}${heading(title,sub)}
     <div class="garage-tools"><button class="primary" data-round="${filter}">${icon('play')}${seen(items)?'继续认车标':'开始认车标'}</button>
-    <button class="secondary" data-to="review">复习车标</button></div></div>`:heading(title,sub);
+    <button class="secondary" data-to="review">复习车标</button><button class="secondary" data-play="garage">我的车库</button></div></div>`:heading(title,sub);
   const sections=groups.map((g,k)=>{
     if(filter!==-1&&filter!==k)return '';
     return `<section class="collection">
@@ -1323,6 +1354,9 @@ function parentCenter(){
   const list=filter===-1?items:items.filter(i=>i.index===filter);
   render(heading('家长中心',storageOK?'小登的学习数据仅保存在当前浏览器，不会上传。':'当前浏览器无法保存数据，关闭后进度会消失。')+tabs()+
     `<div class="stats">${stats.map(([name,v],i)=>`<div class="bg${i}">${name}<strong>${v}</strong></div>`).join('')}</div>
+    <div class="teachers"><h2>乐园偏好</h2><div class="kid-settings">
+    ${[['quiet','关闭环境音效'],['still','减少动态效果'],['music','探索场景轻音乐']].map(([key,label])=>`<label><input type="checkbox" data-setting="${key}" ${data[key]?'checked':''}> ${label}</label>`).join('')}
+    </div><p>英语和鼓励语音由顶部的声音开关控制。听声猜动物仍可手动播放题目。</p></div>
     ${voicePanel()}
     <h2>小登的${unit}成长记录</h2><p>点击${unit}记录生活中的表现。答题只统计每道题的第一次选择。</p>
     ${filterBar()}<section class="records">${list.map(i=>`<button data-mark="${i.id}">${svg(i.id,'thumb '+background(i),false,true)}
@@ -1375,14 +1409,16 @@ function progress(label,n){
   return `<div class="progress"><button class="return" data-to="${session.isReview?'review':session.car?'cars':'home'}">${icon('back')}返回</button>
     <div>${label}<span class="meter"><i style="width:${(n+1)/len*100}%"></i></span></div><b>${n+1} / ${len}</b></div>`;
 }
-function lesson(){
+function lesson(resuming=false){
   const {list,index,isReview,car}=session,i=list[index];
   const name=isReview?(car?'复习车标':'复习单词'):i.group.name;
-  touchWord(i);
+  if(!resuming)touchWord(i);
   render(`<section class="lesson">${progress(name,index)}
     <div class="panel flash">${showCard(i)}
     <h1 lang="${car?'zh-CN':'en'}">${titleOf(i)}</h1><p>${car?'小登汽车馆':i.zh}</p>
-    ${listenBtn(i)}</div>
+    <div class="listen-row">${listenBtn(i)}
+    ${!car&&['cat','dog','cow','sheep','pig','frog','chicken'].includes(i.id)?`<button class="explore" data-play="call" data-id="${i.id}">听叫声</button>`:''}
+    <button class="explore" data-play="scene" data-id="${i.id}">${icon('sprout')}${car?'开一开':'玩一玩'}</button></div></div>
     <div class="actions">${index?'<button class="secondary" data-action="prev">上一个</button>':''}
     <button class="primary" data-action="next">${index+1===list.length?(car?'听音找车标':'听音找图'):'下一个'}${icon('right')}</button></div></section>`,'lesson');
   pronounce(i);
@@ -1391,6 +1427,7 @@ function lesson(){
 function quiz(){
   const s=session,i=s.questions[s.index];
   s.attempts=0;s.done=false;
+  if(s.game)return s.game.question(s,i);
   const peers=s.list.length>1?s.list:i.group.items;
   const other=shuffle(peers.filter(j=>j!==i))[0];
   const options=shuffle([i,other]);
@@ -1399,7 +1436,7 @@ function quiz(){
     <button data-action="question" class="listen">${icon('sound')}再听一次</button>
     <p lang="${s.car?'zh-CN':'en'}">${promptFor(i)}</p>
     <div class="choices ${s.car?'emblems':''}">${options.map(j=>`<button data-choice="${j.id}" aria-label="${j.zh}">${svg(j.id)}</button>`).join('')}</div>
-    <div id="feedback" role="status">选出你听到的${s.car?'车标':'图片'}吧！</div>
+    ${trail(s)}<div id="feedback" role="status">选出你听到的${s.car?'车标':'图片'}吧！</div>
     <button class="primary" id="advance" data-action="advance" hidden>${s.index+1===s.list.length?'完成挑战':'下一题'}${icon('right')}</button></div></section>`,'quiz');
   pronounce(i,true);
   if(data.auto)preparePraise();
@@ -1419,7 +1456,7 @@ function popSticker(hand='👍',label=praiseText){
   const sticker=$('#cheer');
   sticker.hidden=false;
   sticker.innerHTML=`<div class="sticker"><span>${hand}</span><strong>${label}</strong></div>`;
-  stickerTimer=setTimeout(()=>{sticker.hidden=true;sticker.textContent=''},1900);
+  stickerTimer=setTimeout(()=>{sticker.hidden=true;sticker.textContent=''},2100);
 }
 // 固定短句用预先合成的音频。进入答题页才预载，卡片和车标的语速不会改变这句话。
 const praisePlayer=new Audio();
@@ -1497,12 +1534,13 @@ function choose(btn,j){
   const s=session;
   if(!s||view!=='quiz'||s.done)return;
   const i=s.questions[s.index],p=stat(i),right=i===j;
-  if(!s.attempts++){
+  if(!s.game && s.attempts++===0){
     p.total++;p.last=Date.now();p.miss=!right;
     if(right){s.wins++;p.correct++}
     save();
   }
   if(!right){
+    if(s.game)return s.game.retry(btn,i);
     $('#feedback').textContent='再听一听，试试另一张吧。';
     btn.disabled=true;
     btn.classList.add('tried');
@@ -1511,11 +1549,18 @@ function choose(btn,j){
     pronounce(i,true);return;
   }
   s.done=true;
+  if(!data.stars.includes(i.id)){data.stars.push(i.id);save()}
+  const path=$('.trail');
+  path.querySelectorAll('span')[s.index].classList.add('lit');
+  path.setAttribute('aria-label','回家路上，完成 '+(s.index+1)+' 步');
+  if(s.index+1===s.questions.length)path.querySelector('b').textContent='🏡';
+  if(path.querySelector('i'))path.querySelector('i').style.left=(6+(s.index+1)*25)+'%';
+  s.game?.win(btn,i);
   btn.classList.remove('hint-choice');
   btn.classList.add('winner');
   btn.insertAdjacentHTML('beforeend',icon('check'));
   document.querySelectorAll('[data-choice]').forEach(el=>el.disabled=true);
-  $('#feedback').textContent=praiseText+' '+titleOf(i);
+  $('#feedback').textContent=i.car?i.zh+' · 车标已收藏':i.en+' · '+i.zh;
   const replay=$('[data-action="question"]');
   replay.innerHTML=icon('sound')+'再听'+(i.car?'车名':'单词');
   $('#advance').hidden=false;
@@ -1528,18 +1573,19 @@ function highFive(btn){
   btn.disabled=true;
   popSticker('🙌','击掌成功！');
   encourage('耶！我们一起击掌啦！');
-  setTimeout(()=>{btn.disabled=false},1900);
+  setTimeout(()=>{btn.disabled=false},2100);
 }
 function finish(){
-  const {questions,isReview,car}=session;
+  const {questions,isReview,car,game}=session;
   const i=questions.find(j=>stat(j).miss)??questions[0];
 
   render(`<section class="lesson"><div class="panel finish">
     <button class="high-five" data-action="high-five"><span aria-hidden="true">🖐️</span><b>和我击个掌吧！</b></button><h1>登登，全部找到了！</h1>
+    <button class="prizes" data-play="${car?'garage':'book'}">${questions.map(j=>svg(j.id)).join('')}查看${car?'车库':'贴纸'}</button>
     <p>练习了 ${questions.length} 个${car?'车标':'单词'}</p>
     <div class="activity"><h2>${icon('heart')}亲子小任务</h2>${activity(i)}</div>
     <div class="actions"><button class="secondary" data-to="${car?'cars':'home'}">${car?'回汽车馆':'回到乐园'}</button>
-    ${isReview?'<button class="primary" data-to="review">回到复习</button>':'<button class="primary" data-round="'+session.group+'">再来一轮'+icon('right')+'</button>'}</div></div></section>`,'finish');
+    ${game?'<button class="primary" data-play="'+game.mode+'">再玩一轮</button>':isReview?'<button class="primary" data-to="review">回到复习</button>':'<button class="primary" data-round="'+session.group+'">再来一轮'+icon('right')+'</button>'}</div></div></section>`,'finish');
   encourage('来，和我击个掌吧！');
 }
 function navigate(id){
@@ -1557,24 +1603,32 @@ function act(name){
     case 'next':if(++s.index<s.list.length)lesson();else{s.index=0;quiz()}break;
     case 'praise':popSticker();playPraise(true);break;
     case 'high-five':highFive($('.high-five'));break;
-    case 'question':if(s.done)revisitAnswer();else pronounce(s.questions[s.index],true,true);break;
+    case 'question':if(s.done)revisitAnswer();else if(s.game)s.game.ask(true);else pronounce(s.questions[s.index],true,true);break;
     case 'advance':if(s.done){if(++s.index<s.questions.length)quiz();else finish()}break;
     case 'close':dialog.close();break;
     case 'reset':{
       const part=carMode?'中文车标':'英语单词';
-      modal('清空'+part+'记录？','<p>仅删除本机的'+part+'学习记录和家长观察，操作无法恢复。</p><div class="actions"><button class="secondary" data-action="close">取消</button><button class="danger" data-action="clear">确认清空</button></div>');break;
+      modal('清空'+part+'记录？','<p>仅删除本机的'+part+'学习记录、贴纸和家长观察，操作无法恢复。</p><div class="actions"><button class="secondary" data-action="close">取消</button><button class="danger" data-action="clear">确认清空</button></div>');break;
     }
     case 'clear':
+      data.stars=data.stars.filter(id=>all.get(id).car!==carMode);
       bank(carMode).forEach(i=>delete data.progress[i.id]);
       save();dialog.close();tell('已清空'+(carMode?'车标':'单词')+'记录');break;
   }
 }
 function init(){
-  loadProgress();soundToggle();
+  loadProgress();soundToggle();document.body.classList.toggle('still',!!data.still);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){clearReward();stopSound()}
   });
   root.addEventListener('change',changeTeacher);
+  root.addEventListener('change',e=>{
+    const key=e.target.dataset.setting;
+    if(!['quiet','still','music'].includes(key))return;
+    data[key]=e.target.checked;
+    document.body.classList.toggle('still',!!data.still);
+    save();
+  });
   const route=()=>navigate(location.hash==='#cars'?'cars':'home');
   route();window.addEventListener('hashchange',route);
   $('#audioSwitch').onclick=()=>{
@@ -1599,7 +1653,8 @@ function init(){
     const btn=e.target.closest('button');
     if(!btn||btn.disabled)return;
     const d=btn.dataset;
-    if(d.demo)pronounce(all.get(sampleIds[d.demo]),!!d.ask,true,btn);
+    if(d.play)openPark(btn);
+    else if(d.demo)pronounce(all.get(sampleIds[d.demo]),!!d.ask,true,btn);
     else if(d.to)navigate(d.to);
     else if(d.mode){carMode=d.mode==='cars';navigate(view)}
     else if(d.round!==undefined)begin(carMode,+d.round);
@@ -1613,6 +1668,41 @@ function init(){
   });
 }
 
+// 两个资源并行按需获取。样式就绪后再切换页面，慢网下也不闪出无样式内容。
+let park,parkLoad;
+async function loadPark(){
+  const style=document.createElement('link');
+  style.rel='stylesheet';
+  style.href='park.css';
+  const ready=new Promise((resolve,reject)=>{
+    style.onload=resolve;
+    style.onerror=reject;
+    document.head.append(style);
+  });
+  try{
+    const [module]=await Promise.all([import('./park.js'),ready]);
+    return module;
+  }catch(error){
+    style.remove();
+    throw error;
+  }
+}
+async function openPark(btn){
+  if(!park){
+    if(btn.hasAttribute('aria-busy'))return;
+    btn.setAttribute('aria-busy','true');
+    try{park=await (parkLoad??=loadPark())}
+    catch{parkLoad=null;tell('乐园加载失败，请再点一次');return}
+    finally{btn.removeAttribute('aria-busy')}
+  }
+  if(btn.isConnected&&!document.hidden)park.open(btn.dataset.play,btn.dataset.id);
+}
+function trail(s){
+  const count=s.index;
+  return `<div class="trail" aria-label="回家路上，完成 ${count} 步">
+    ${s.game?.mode==='road'?`<i style="left:${6+count*25}%">🐈</i>`:''}
+    ${s.questions.map((_,k)=>`<span class="${k<count?'lit':''}">🐾</span>`).join('')}<b>${count===s.questions.length?'🏡':'🏠'}</b></div>`;
+}
 init();
 </script>
 <!--
