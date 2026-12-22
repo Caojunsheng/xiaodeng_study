@@ -1059,6 +1059,10 @@ const swatches={'red': '#ed393d', 'yellow': '#ffdd18', 'blue': '#287be9', 'green
 function svg(id,cls='',cover=false,lazy=false){
   const entry=(cover || id==='new-car')?covers[id]:pictures[id];
   if(!entry)return '<svg aria-hidden="true" class="'+cls+' shot" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="'+swatches[id]+'"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></svg>';
+  // 单卡不解码整张大图。首页和长列表仍共享图集。
+  if(!cover&&!lazy&&pictures[id]){
+    return `<svg aria-hidden="true" class="${cls} shot" viewBox="0 0 224 224"><image width="224" height="224" href="${cardURL(id)}"/></svg>`;
+  }
   const [file,x,y,w,h,size=288]=entry;
   const attr=lazy && observer?'data-src':'href';
   const hero=id==='new-hero';
@@ -1068,29 +1072,44 @@ function svg(id,cls='',cover=false,lazy=false){
     </svg></svg>`;
 }
 
-// 每张卡的点读和问句一起取回。复用请求，仅保留最近的 32 张。
-const voices=new Map();
-function voice(id){
-  if(voices.has(id))return voices.get(id);
+const cardURL=id=>'images/cards/'+id+'.webp';
+const clipURL=(item,question)=>'audio/clips/'+(question?'find-':'')+item.id+'.mp3';
+let context,playing,warmTimer;
+const buffers=new Map(),thumbnails=new Map();
+function remember(cache,key,value,limit){
+  if(cache.size>=limit)cache.delete(cache.keys().next().value);
+  cache.set(key,value);
+}
+function audioBuffer(url,priority='high'){
+  if(buffers.has(url))return buffers.get(url);
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000);
-  const task=fetch('audio/'+id+'.json',{signal:abort.signal})
-    .then(r=>{if(!r.ok)throw Error('audio');return r.json()})
-    .catch(()=>{if(voices.get(id)===task)voices.delete(id);return null})
-    .finally(()=>clearTimeout(timer));
-  if(voices.size>=32)voices.delete(voices.keys().next().value);
-  voices.set(id,task);
+  const task=fetch(url,{signal:abort.signal,priority})
+    .then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()})
+    .then(bytes=>context.decodeAudioData(bytes))
+    .catch(error=>{
+      if(buffers.get(url)===task)buffers.delete(url);
+      throw error;
+    }).finally(()=>clearTimeout(timer));
+  remember(buffers,url,task,14);
   return task;
 }
-let context,playing,nextSheet;
-function warmNext(item){
-  if(!item || navigator.connection?.saveData)return;
-  const sheet=pictures[item.id]?.[0];
-  if(sheet){
-    nextSheet=new Image();
-    nextSheet.fetchPriority='low';
-    nextSheet.src='images/'+sheet;
-  }
-  if(data.auto&&!selectedVoice(item.car?'zh':'en'))voice(item.id);
+// 只提前准备下一屏，离开页面会取消尚未执行的任务。
+function warmNext(items,item,question=false,effect=''){
+  if(!item||navigator.connection?.saveData)return;
+  warmTimer=setTimeout(()=>{
+    if(document.hidden)return;
+    for(const {id} of items){
+      if(!pictures[id]||thumbnails.has(id))continue;
+      const img=new Image();
+      img.fetchPriority='low';
+      img.onerror=()=>thumbnails.delete(id);
+      img.src=cardURL(id);
+      remember(thumbnails,id,img,16);
+    }
+    if(!data.auto||!context)return;
+    if(effect?data.quiet:selectedVoice(item.car?'zh':'en'))return;
+    audioBuffer(effect||clipURL(item,question),'low').catch(()=>{});
+  },600);
 }
 // 仅使用设备本地的美式英语和普通话音色。语音偏好与学习记录独立保存。
 const synth=window.speechSynthesis;
@@ -1173,7 +1192,6 @@ function changeTeacher(event){
 }
 function stopSound(){
   audioGeneration++;
-  park?.silence();
   clearTimeout(startTimer);
   if(utterance){utterance=null;synth.cancel()}
   if(playing){playing.stop();playing=null}
@@ -1209,38 +1227,47 @@ function pronounce(i,question=false,explicit=false,demo=null){
     clearTimeout(startTimer);utterance=null;synth.cancel();fallback();
   };
   say.onerror=fail;
-  startTimer=setTimeout(()=>{if(current()&&!synth.speaking)fail()},2200);
+  startTimer=setTimeout(fail,950);
   try{synth.speak(say)}catch{fail()}
 }
-async function recording(i,question,gen,done){
-  const rate=speeds[teacher.pace][2];
+// 在触摸事件内唤醒手机音频，不等模块下载或语音请求结束。
+function unlockAudio(){
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
   try{
-    const AudioCtx=window.AudioContext||window.webkitAudioContext;
-    if(AudioCtx){
-      context??=new AudioCtx();
-      if(context.state!=='running')await context.resume();
-    }
-    if(gen!==audioGeneration)return;
-    const clips=await voice(i.id);
-    if(gen!==audioGeneration)return;
-    const src=clips[question?1:0];
-    if(!context){
-      player.onended=done;player.src=src;player.playbackRate=rate;
-      await player.play();return;
-    }
-    const bytes=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0));
-    const buffer=await context.decodeAudioData(bytes.buffer);
-    if(gen!==audioGeneration)return;
-    const node=context.createBufferSource();
-    node.buffer=buffer;
-    node.playbackRate.value=rate;
-    node.connect(context.destination);
-    node.onended=()=>{if(playing===node)playing=null;node.disconnect();done()};
-    node.start();playing=node;
-  }catch{
-    if(gen!==audioGeneration)return;
-    done();voiceStatus('播放失败，请检查网络或切换音色。');tell('请检查网络或切换音色后重听');
+    context??=new AudioCtx();
+    if(context.state!=='running')context.resume().catch(()=>{});
+  }catch{/* 不支持时直接使用音频元素 */}
+}
+async function playClip(url,rate,gen,done,fail,volume=1){
+  unlockAudio();
+  if(context){
+    try{
+      const buffer=await audioBuffer(url);
+      if(gen!==audioGeneration)return;
+      if(context.state==='running'){
+        const node=context.createBufferSource();
+        node.buffer=buffer;
+        node.playbackRate.value=rate;
+        const gain=context.createGain();
+        gain.gain.value=volume;
+        node.connect(gain).connect(context.destination);
+        node.onended=()=>{if(playing===node)playing=null;node.disconnect();gain.disconnect();done()};
+        node.start();playing=node;
+        return;
+      }
+    }catch{/* 浏览器解码失败时使用原生播放器 */}
   }
+  if(gen!==audioGeneration)return;
+  try{
+    player.onended=done;player.volume=volume;player.src=url;player.playbackRate=rate;
+    await player.play();
+  }catch{if(gen===audioGeneration){done();fail()}}
+}
+function recording(i,question,gen,done){
+  playClip(clipURL(i,question),speeds[teacher.pace][2],gen,done,()=>{
+    voiceStatus('播放失败，请检查网络或切换音色。');tell('请检查网络或切换音色后重听');
+  });
 }
 function soundToggle(){
   const el=$('#audioSwitch');
@@ -1250,6 +1277,7 @@ function soundToggle(){
   el.setAttribute('aria-pressed',String(data.auto));
 }
 function render(html,tab='home'){
+  clearTimeout(warmTimer);
   clearReward();
   stopSound();
   view=tab;
@@ -1422,7 +1450,9 @@ function lesson(resuming=false){
     <div class="actions">${index?'<button class="secondary" data-action="prev">上一个</button>':''}
     <button class="primary" data-action="next">${index+1===list.length?(car?'听音找车标':'听音找图'):'下一个'}${icon('right')}</button></div></section>`,'lesson');
   pronounce(i);
-  warmNext(list[index+1]);
+  const next=list[index+1];
+  if(next)warmNext([next],next);
+  else warmNext([],session.questions[0],true);
 }
 function quiz(){
   const s=session,i=s.questions[s.index];
@@ -1439,6 +1469,7 @@ function quiz(){
     ${trail(s)}<div id="feedback" role="status">选出你听到的${s.car?'车标':'图片'}吧！</div>
     <button class="primary" id="advance" data-action="advance" hidden>${s.index+1===s.list.length?'完成挑战':'下一题'}${icon('right')}</button></div></section>`,'quiz');
   pronounce(i,true);
+  warmNext([],s.questions[s.index+1],true);
   if(data.auto)preparePraise();
 }
 // 同一题只鼓励一次。页面切换时撤掉贴纸和所有待执行的动作。
@@ -1680,7 +1711,7 @@ async function loadPark(){
     document.head.append(style);
   });
   try{
-    const [module]=await Promise.all([import('./park.js'),ready]);
+    const [module]=await Promise.all([import('./park.js?media=2'),ready]);
     return module;
   }catch(error){
     style.remove();
@@ -1688,6 +1719,7 @@ async function loadPark(){
   }
 }
 async function openPark(btn){
+  if(data.auto)unlockAudio();
   if(!park){
     if(btn.hasAttribute('aria-busy'))return;
     btn.setAttribute('aria-busy','true');

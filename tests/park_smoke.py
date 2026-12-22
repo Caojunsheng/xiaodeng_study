@@ -45,6 +45,27 @@ def exercise(page, url):
     def home():
         click('nav [data-to="home"]')
 
+    # Exercise a cold game before the parent/gallery pages can fetch any atlases.
+    play("park")
+    play("feed")
+    page.wait_for_function("session?.game?.mode==='feed'")
+    page.wait_for_function("""() => {
+        const next=session.questions[1];
+        return session.game.choices[1].every(i=>thumbnails.get(i.id)?.naturalWidth>0)
+          && (selectedVoice('en') || buffers.has(clipURL(next,false)));
+    }""")
+    assert not any('/images/words-' in url or url.endswith('.json') for url in requests)
+    assert all('/images/cards/' in path for path in page.locator('.choices image').evaluate_all(
+        "nodes=>nodes.map(el=>el.href.baseVal).map(path=>new URL(path,location.href).pathname)"))
+    page.evaluate("""() => {
+        for(let k=0;k<3;k++)act('question');
+        document.getElementById('audioSwitch').click();
+    }""")
+    page.wait_for_timeout(300)
+    assert page.evaluate("!playing && player.paused && !utterance")
+    click("#audioSwitch")
+    home()
+
     # Use real controls so the test also exercises persisted teacher settings.
     click("#parent")
     page.select_option('[data-setting="advance"]', "manual")

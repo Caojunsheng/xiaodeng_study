@@ -2,7 +2,7 @@
 
 [进入英语乐园](https://caojunsheng.github.io/xiaodeng_study/)　·　[直接进入中文汽车馆](https://caojunsheng.github.io/xiaodeng_study/#cars)
 
-适合亲子一起使用的静态学习网页，无需安装、注册或配置后端。在线版 `index.html` 只预载首页缩略图，图鉴滚动到附近时加载对应图集。学习时按卡片取回点读和问句语音，并预取下一张卡片。
+适合亲子一起使用的静态学习网页，无需安装、注册或配置后端。在线版 `index.html` 只预载首页缩略图，图鉴滚动到附近时加载对应图集。学习和游戏只加载当前所需的小图与录音。进入题目后，后台提前准备下一题的图片和声音。浏览器报告开启节省流量时跳过预取。
 
 需要离线使用时，下载 [单文件版](./offline.html)。它是独立的经典版，不包含下方的互动乐园。保留原有内嵌图片和 684 段语音，约 21 MB。
 
@@ -65,6 +65,8 @@
 ## 维护
 
 在线版需要同时发布 `index.html`、`park.js`、`park.css`、`images/` 和 `audio/`。首页图集在 `images/home.webp`，学习图集坐标见 `pictures`，首页坐标见 `covers`。每个 `audio/<卡片 ID>.json` 按顺序存放原始点读、问句两个 MP3 数据网址。保持卡片 ID 和存储键不变即可沿用线上进度。单文件版独立维护。
+
+游戏、学习和单张卡片使用 `images/cards/` 的 224 像素 WebP 图片。录音从 `audio/clips/` 分开读取，问句使用 `find-` 前缀。音效仍保存在 `audio/nature/`。音频首次播放后最多缓存 14 段解码结果，预取图片最多保留 16 张。替换原始图集或语音 JSON 后，使用 Python 3 和支持 WebP 的 ImageMagick 6 执行 `python3 tools/build_media.py`，一并发布生成的文件。
 
 本地在仓库目录运行 `python3 -m http.server 8088 --bind 127.0.0.1`，访问 `http://127.0.0.1:8088/`。GitHub Pages 使用 `gh-pages` 分支的根目录。验证修改后，将同一提交推送到 `main` 和 `gh-pages`。
 

@@ -1,10 +1,8 @@
 // 首页不请求游戏模块、样式或声音。学习进度、点读和答对反馈由主页面统一管理。
-const fx=new Audio();
 let musicTimer, note=0, musicContext;
-export function silence(){
-  fx.pause();
-  fx.onerror=null;
-}
+// 已打开的旧首页可能在发布后才首次进入乐园，沿用它的停止音效接口。
+const legacyFx=typeof playClip==='undefined'?new Audio():null;
+export function silence(){legacyFx?.pause()}
 export function leave(){
   clearInterval(musicTimer);
 }
@@ -13,7 +11,7 @@ function music(){
   musicContext??=new AudioContext();
   musicContext.resume().catch(()=>{});
   musicTimer=setInterval(()=>{
-    if(!data.auto||document.hidden||!fx.paused||!player.paused||playing||utterance)return;
+    if(!data.auto||document.hidden||!player.paused||playing||utterance)return;
     const ctx=musicContext,t=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
     osc.frequency.value=[392,494,587,659,587,494,440,330][note++%8];
     gain.gain.setValueAtTime(0,t);
@@ -26,12 +24,15 @@ function music(){
 function sound(name,manual=false){
   if(!manual&&(data.quiet||!data.auto))return;
   stopSound();
-  const gen=audioGeneration;
-  fx.src='audio/nature/'+name+'.mp3';
-  fx.volume=.78;
-  const fail=()=>{if(gen===audioGeneration)tell('暂时听不到，点一下再试试')};
-  fx.onerror=fail;
-  fx.play().catch(fail);
+  const url='audio/nature/'+name+'.mp3';
+  const failed=()=>tell('暂时听不到，点一下再试试');
+  if(legacyFx){
+    legacyFx.volume=.78;
+    legacyFx.src=url;
+    legacyFx.play().catch(e=>{if(e.name!=='AbortError')failed()});
+    return;
+  }
+  playClip(url,1,audioGeneration,()=>{},failed,.78);
 }
 const calls={cat:'cat',dog:'dog',sheep:'sheep',cow:'cow',chicken:'rooster',pig:'pig',frog:'frog'};
 // 拟音仅用于场景，不放进真声辨识题。
@@ -84,14 +85,17 @@ function beginGame(mode,first){
   const questions=fresh.slice(0,first?2:3);
   if(first)questions.unshift(first);
   carMode=mode==='parking';
-  session={car:carMode,list:questions,questions,index:0,wins:0,game:{mode,question,ask,retry,win}};
+  const choices=questions.map(i=>{
+    const peers=mode==='feed'?pool:i.group.items;
+    const others=shuffle(peers.filter(j=>j!==i)).slice(0,mode==='road'?1:2);
+    return shuffle([i,...others]);
+  });
+  session={car:carMode,list:questions,questions,index:0,wins:0,game:{mode,choices,question,ask,retry,win}};
   quiz();
 }
 function question(s,i){
   const mode=s.game.mode,hide=mode==='hide',food=mode==='feed',bubbles=mode==='bubble';
-  const pool=food?ids(Object.keys(meals)):i.group.items;
-  const alternatives=shuffle(pool.filter(j=>j!==i)).slice(0,mode==='road'?1:2);
-  const options=shuffle([i,...alternatives]);
+  const options=s.game.choices[s.index];
   const prompt=mode==='sound'?'谁在叫呀？':food?'请喂我 · '+i.en:promptFor(i);
   const hints={parking:'点对车标，把车开进车位',hide:'翻开草丛，看看谁躲在后面',feed:'点一点食物，送到嘴边',sound:'听叫声，找出小动物',road:'帮小伙伴沿着脚印走回家',bubble:'戳一下听到的泡泡'};
   render(`<section class="lesson game ${mode}">${back(mode==='parking'?'帮汽车找车标':games[mode][1])}
@@ -105,6 +109,8 @@ function question(s,i){
     <button class="primary" id="advance" data-action="advance" hidden>${s.index===2?'完成挑战':'下一题'}${icon('right')}</button>
     </div></section>`,'quiz');
   ask(false);
+  const next=s.questions[s.index+1];
+  if(next&&!legacyFx)warmNext(s.game.choices[s.index+1],next,!food,mode==='sound'?'audio/nature/'+calls[next.id]+'.mp3':'');
   if(data.auto)preparePraise();
 }
 function ask(explicit){
