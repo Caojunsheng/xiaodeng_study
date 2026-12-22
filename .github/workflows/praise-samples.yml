@@ -25,9 +25,11 @@ jobs:
           pipe = KPipeline(lang_code='z',repo_id='hexgrad/Kokoro-82M-v1.1-zh',device='cpu')
           from huggingface_hub import list_repo_files
           names=sorted(f[7:-3] for f in list_repo_files('hexgrad/Kokoro-82M-v1.1-zh') if f.startswith('voices/zf_') and f.endswith('.pt'))
-          for voice in names[:7]:
+          for j, base in enumerate(['zf_004','zf_003','zf_006','zf_007','zf_011','zf_014','zf_021']):
+              if base not in names: continue
+              voice='zf_'+str(101+j)
               parts = []
-              for _, phones, samples in pipe('登登，你真棒！',voice=voice,speed=0.97):
+              for _, phones, samples in pipe.generate_from_tokens('ㄉㄥ1ㄉㄥ1! ㄋㄧ3/ㄓㄣ1ㄅㄤ4!',voice=base,speed=0.94):
                   print(voice, phones)
                   parts.append(samples.numpy())
               out=io.BytesIO()
