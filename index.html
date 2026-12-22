@@ -136,8 +136,7 @@ nav button[aria-current],#parent.active,.filters [aria-pressed=true]{color:#0c8b
 .choices button.winner{border-color:#34bf82;background:#edfff2}
 .choices button > svg:not(.icon){width:86%;max-width:310px}
 .choices .icon{position:absolute;top:10px;right:10px;color:white;background:#24ad71;border-radius:50%;padding:6px;width:35px;height:35px}
-.shake{animation:shake .35s ease}
-@keyframes shake{25%,75%{transform:translateX(4px)}50%{transform:translateX(-4px)}}
+
 #feedback{font-weight:650;font-size:18px;margin:22px 0 16px;color:#347960}
 .empty,.finish{text-align:center;padding:26px 18px 36px}
 .empty h2,dialog h2{justify-content:center}
@@ -430,6 +429,28 @@ dialog h2{padding:0 20px}
 .teachers p,#voice-status{font-size:14px;color:var(--muted);margin:10px 0 0}
 #voice-status:empty{display:none}
 @media(max-width:600px){.teachers{padding:14px}.teacher-row label,.demos{flex-basis:100%}.demos button{flex:1;padding:8px 4px}}
+#cheer{position:fixed;inset:0;display:grid;place-items:center;z-index:20;pointer-events:none;user-select:none}
+.sticker{position:relative;display:grid;justify-items:center;gap:8px;animation:pop-up 1.9s both;filter:drop-shadow(0 8px 12px #3d483126)}
+.sticker span{display:grid;place-items:center;width:clamp(130px,35vw,184px);aspect-ratio:1;background:radial-gradient(circle,#fffdf2,#ffeb96);border:6px solid white;border-radius:50%;font-size:clamp(76px,21vw,108px);line-height:1}
+.sticker strong{background:#127953;color:white;border-radius:40px;border:4px solid white;padding:8px 20px;font-size:clamp(21px,5vw,28px);margin-top:-24px;transform:rotate(-3deg)}
+.sticker:before,.sticker:after{content:"✦";position:absolute;color:#ffb722;font-size:44px;-webkit-text-stroke:2px white;left:-13px;top:12%}
+.sticker:after{left:auto;right:-12px;top:36%;color:#39c988}
+@keyframes pop-up{0%{opacity:0;transform:scale(.45) rotate(-9deg)}15%{opacity:1;transform:scale(1.08) rotate(3deg)}26%,77%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-25px) scale(.93)}}
+.choices .tried{opacity:.58}
+.choices .hint-choice{outline:4px solid #f6bf44;outline-offset:2px;animation:invite .85s ease-in-out 2}
+@keyframes invite{50%{transform:translateY(-4px)}}
+.lesson .listen,.lesson .primary,.lesson .secondary,#advance{min-height:56px;touch-action:manipulation}
+.lesson .primary,#advance{min-width:min(44vw,210px)}
+.lesson button,.high-five{touch-action:manipulation}
+.lesson .show-word:active{transform:scale(.94)}
+.quiz .choices button{min-width:0;min-height:110px}
+.high-five{display:flex;flex-direction:column;gap:6px;margin:auto;color:#177957}
+.high-five span{font-size:76px;line-height:1.3;background:#fff3c2;border-radius:50%;width:118px;padding:8px}
+.high-five b{font-size:19px}
+.teachers .kid-settings{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}
+.kid-settings label{flex-basis:210px}
+.kid-settings button{border-radius:14px;padding:10px 14px;background:#fff1c4;color:#72520a;min-height:44px}
+@media(max-width:420px){.lesson .actions{gap:8px}.lesson .actions button{padding:0 12px}}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -496,6 +517,7 @@ dialog h2{padding:0 20px}
   <div class="controls"><button id="audioSwitch" class="mute"></button><button data-to="parent" id="parent"></button></div>
 </div></header>
 <main class="wrap" id="app" tabindex="-1"></main>
+<div id="cheer" aria-hidden="true" hidden></div>
 <div id="toast" role="status"></div>
 <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
 <script>
@@ -1050,13 +1072,14 @@ function warmNext(item){
 // 仅使用设备本地的美式英语和普通话音色。语音偏好与学习记录独立保存。
 const synth=window.speechSynthesis;
 const preferenceKey='xiaodeng_study.voice.v1';
-const teacher={en:'auto',zh:'auto',pace:'gentle'};
+const teacher={en:'auto',zh:'auto',pace:'gentle',advance:'auto'};
 const speeds={slow:[.72,.75,.87],gentle:[.84,.86,.95],normal:[1,1,1]};
 const sampleIds={en:'rabbit',zh:'cn-bmw'};
 let utterance=null,startTimer;
 try{
   const prefs=JSON.parse(localStorage.getItem(preferenceKey));
   for(const lang of ['en','zh'])if(typeof prefs?.[lang]==='string')teacher[lang]=prefs[lang];
+  if(prefs?.advance==='manual')teacher.advance='manual';
   if(Object.keys(speeds).includes(prefs?.pace))teacher.pace=prefs.pace;
 }catch{}
 function localVoices(lang){
@@ -1084,6 +1107,11 @@ function voicePanel(){
       <button data-demo="${lang}" data-ask="1">${icon('sound')}试听问句</button></div>
     </div>`).join('')}
     <label>语速<select data-setting="pace">${[['slow','慢速跟读'],['gentle','舒缓（默认）'],['normal','正常语速']].map(([key,label])=>`<option value="${key}" ${teacher.pace===key?'selected':''}>${label}</option>`).join('')}</select></label>
+    <div class="kid-settings"><label>答对后<select data-setting="advance">
+      <option value="auto" ${teacher.advance==='auto'?'selected':''}>自动下一题</option>
+      <option value="manual" ${teacher.advance==='manual'?'selected':''}>点按下一题</option>
+    </select></label><button data-action="praise">👍 试听鼓励</button></div>
+    <p>答对后点「再听单词」或「再听车名」可停留在这一题。鼓励语使用本机普通话，关闭自动发音后只展示贴纸。</p>
     <p>试听不会计入学习记录。没有合适的本机声音时使用原录音。</p>
     <div id="voice-status" role="status"></div>
   </section>`;
@@ -1108,7 +1136,7 @@ function voiceStatus(text){
 }
 function changeTeacher(event){
   const key=event.target.dataset.setting;
-  if(!['en','zh','pace'].includes(key))return;
+  if(!['en','zh','pace','advance'].includes(key))return;
   stopSound();
   teacher[key]=event.target.value;
   try{localStorage.setItem(preferenceKey,JSON.stringify(teacher));voiceStatus('已保存，可点上方按钮试听。')}
@@ -1190,6 +1218,7 @@ function soundToggle(){
   el.setAttribute('aria-pressed',String(data.auto));
 }
 function render(html,tab='home'){
+  clearReward();
   stopSound();
   view=tab;
   $('nav').innerHTML=menu.map(([id,symbol,title])=>`<button data-to="${id}" ${view===id?'aria-current="page"':''}>${icon(symbol)}${title}</button>`).join('');
@@ -1366,9 +1395,72 @@ function quiz(){
     <button class="primary" id="advance" data-action="advance" hidden>${s.index+1===s.list.length?'完成挑战':'下一题'}${icon('right')}</button></div></section>`,'quiz');
   pronounce(i,true);
 }
+// 同一题只鼓励一次。页面切换时撤掉贴纸和所有待执行的动作。
+const praiseText='登登，你真棒！';
+let stickerTimer,moveTimer;
+function clearReward(){
+  clearTimeout(stickerTimer);
+  clearTimeout(moveTimer);
+  const sticker=$('#cheer');
+  sticker.hidden=true;
+  sticker.textContent='';
+}
+function popSticker(hand='👍',label=praiseText){
+  clearTimeout(stickerTimer);
+  const sticker=$('#cheer');
+  sticker.hidden=false;
+  sticker.innerHTML=`<div class="sticker"><span>${hand}</span><strong>${label}</strong></div>`;
+  stickerTimer=setTimeout(()=>{sticker.hidden=true;sticker.textContent=''},1900);
+}
+// 只用本机普通话音色读昵称，录音模式下也无需联网合成。
+function encourage(text,preview=false,fallback=null){
+  stopSound();
+  if(!data.auto&&!preview)return;
+  const v=selectedVoice('zh')||localVoices('zh')[0];
+  const unavailable=()=>{
+    if(preview)voiceStatus('没有可用的本机普通话声音，请在设备上添加普通话语音。');
+    else if(fallback)pronounce(fallback);
+  };
+  if(!v){unavailable();return}
+  if(preview)voiceStatus('鼓励音色 · '+v.name);
+  const gen=audioGeneration,say=new SpeechSynthesisUtterance(text);
+  utterance=say;
+  say.voice=v;say.lang=v.lang;
+  say.pitch=1.08;say.rate=teacher.pace==='slow'?.8:teacher.pace==='normal'?.97:.9;
+  const current=()=>gen===audioGeneration&&utterance===say;
+  say.onstart=()=>{if(current())clearTimeout(startTimer)};
+  say.onend=()=>{if(current()){clearTimeout(startTimer);utterance=null}};
+  const fail=()=>{
+    if(!current())return;
+    clearTimeout(startTimer);utterance=null;synth.cancel();unavailable();
+  };
+  say.onerror=fail;
+  startTimer=setTimeout(()=>{if(current()&&!synth.speaking)fail()},1700);
+  try{synth.speak(say)}catch{fail()}
+}
+function planAdvance(s){
+  if(teacher.advance!=='auto')return;
+  const index=s.index;
+  const move=()=>{
+    if(view!=='quiz'||session!==s||!s.done||s.index!==index||document.hidden)return;
+    if(utterance||playing||player.paused===false){
+      if(Date.now()<limit)moveTimer=setTimeout(move,200);
+      return;
+    }
+    act('advance');
+  };
+  const limit=Date.now()+6500;
+  moveTimer=setTimeout(move,3200);
+}
+function revisitAnswer(){
+  clearTimeout(moveTimer);
+  const i=session.questions[session.index];
+  $('#feedback').textContent=titleOf(i)+' · '+(i.car?'车标':i.zh);
+  pronounce(i,false,true);
+}
 function choose(btn,j){
   const s=session;
-  if(s.done)return;
+  if(!s||view!=='quiz'||s.done)return;
   const i=s.questions[s.index],p=stat(i),right=i===j;
   if(!s.attempts++){
     p.total++;p.last=Date.now();p.miss=!right;
@@ -1376,26 +1468,44 @@ function choose(btn,j){
     save();
   }
   if(!right){
-    btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
-    $('#feedback').textContent='没关系，登登再听一次吧。';
+    $('#feedback').textContent='再听一听，试试另一张吧。';
+    btn.disabled=true;
+    btn.classList.add('tried');
+    const target=root.querySelector('[data-choice]:not(:disabled)');
+    target?.classList.add('hint-choice');
     pronounce(i,true);return;
   }
-  s.done=true;btn.classList.add('winner');
+  s.done=true;
+  btn.classList.remove('hint-choice');
+  btn.classList.add('winner');
   btn.insertAdjacentHTML('beforeend',icon('check'));
   document.querySelectorAll('[data-choice]').forEach(el=>el.disabled=true);
-  $('#feedback').textContent='小登找对了！这是'+i.zh+(s.car?'的车标！':'，'+i.en+'！');
-  $('#advance').hidden=false;pronounce(i);
+  $('#feedback').textContent=praiseText+' '+titleOf(i);
+  const replay=$('[data-action="question"]');
+  replay.innerHTML=icon('sound')+'再听'+(i.car?'车名':'单词');
+  $('#advance').hidden=false;
+  popSticker();
+  encourage(praiseText,false,i);
+  planAdvance(s);
+}
+function highFive(btn){
+  if(btn.disabled)return;
+  btn.disabled=true;
+  popSticker('🙌','击掌成功！');
+  encourage('耶！我们一起击掌啦！');
+  setTimeout(()=>{btn.disabled=false},1900);
 }
 function finish(){
-  const {questions,wins,isReview,car,list}=session;
+  const {questions,isReview,car}=session;
   const i=questions.find(j=>stat(j).miss)??questions[0];
 
   render(`<section class="lesson"><div class="panel finish">
-    ${svg(car?'car':'cat')}<h1>登登真棒，全部找到了！</h1>
-    <p>练习了 ${questions.length} 个${car?'车标':'单词'} · 首次选对 ${wins} 个</p>
+    <button class="high-five" data-action="high-five"><span aria-hidden="true">🖐️</span><b>和我击个掌吧！</b></button><h1>登登，全部找到了！</h1>
+    <p>练习了 ${questions.length} 个${car?'车标':'单词'}</p>
     <div class="activity"><h2>${icon('heart')}亲子小任务</h2>${activity(i)}</div>
     <div class="actions"><button class="secondary" data-to="${car?'cars':'home'}">${car?'回汽车馆':'回到乐园'}</button>
     ${isReview?'<button class="primary" data-to="review">回到复习</button>':'<button class="primary" data-round="'+session.group+'">再来一轮'+icon('right')+'</button>'}</div></div></section>`,'finish');
+  encourage('来，和我击个掌吧！');
 }
 function navigate(id){
   session=null;filter=-1;
@@ -1410,7 +1520,9 @@ function act(name){
     case 'review':start(shuffle(suggested(carMode)),true);break;
     case 'prev':s.index--;lesson();break;
     case 'next':if(++s.index<s.list.length)lesson();else{s.index=0;quiz()}break;
-    case 'question':pronounce(s.questions[s.index],true,true);break;
+    case 'praise':popSticker();encourage(praiseText,true);break;
+    case 'high-five':highFive($('.high-five'));break;
+    case 'question':if(s.done)revisitAnswer();else pronounce(s.questions[s.index],true,true);break;
     case 'advance':if(s.done){if(++s.index<s.questions.length)quiz();else finish()}break;
     case 'close':dialog.close();break;
     case 'reset':{
@@ -1424,6 +1536,9 @@ function act(name){
 }
 function init(){
   loadProgress();soundToggle();
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){clearReward();stopSound()}
+  });
   root.addEventListener('change',changeTeacher);
   const route=()=>navigate(location.hash==='#cars'?'cars':'home');
   route();window.addEventListener('hashchange',route);
