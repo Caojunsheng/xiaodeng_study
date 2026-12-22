@@ -90,7 +90,7 @@ nav button[aria-current],#parent.active,.filters [aria-pressed=true]{color:#0c8b
 .title{margin:5px 0 24px}
 .title p,.stats+h2+p{margin-top:7px}
 .filters{gap:10px;margin:18px 0 24px;flex-wrap:wrap}
-.filters button,.listen,.stage{background:#fff;border:1px solid #e4e9dc;color:#506b64}
+.filters button,.listen,.level{background:#fff;border:1px solid #e4e9dc;color:#506b64}
 .filters button{padding:9px 20px;border-radius:26px}
 .filters [aria-pressed=true]{border-color:#95d9b8}
 .tiles{gap:18px}
@@ -98,7 +98,7 @@ nav button[aria-current],#parent.active,.filters [aria-pressed=true]{color:#0c8b
 .tiles button > svg:not(.icon),.thumb{width:96px;height:96px;padding:6px;border-radius:18px}
 .tiles b,.records b{display:block;color:var(--ink);font-size:20px}
 .tiles span{color:var(--muted);font-size:15px}
-.tiles .icon,.tiles small,.stage{margin-left:auto;color:var(--green);margin-right:8px}
+.tiles .icon,.tiles small,.level{margin-left:auto;color:var(--green);margin-right:8px}
 .tiles small{font-size:13px;font-weight:700;margin:0 0 0 auto}
 .stats{margin:0 0 32px}
 .stats div{padding:23px 28px;border-radius:22px;color:#50605c;font-weight:650}
@@ -109,7 +109,7 @@ nav button[aria-current],#parent.active,.filters [aria-pressed=true]{color:#0c8b
 .records b{font-size:17px}
 .thumb{height:58px;width:58px;border-radius:13px;padding:3px}
 .records small{margin-top:3px}
-.stage{font-size:14px;padding:5px 12px;border:0;background:#eef8f1;border-radius:22px}
+.level{font-size:14px;padding:5px 12px;border:0;background:#eef8f1;border-radius:22px}
 .records .icon{color:#819690}
 .hint{margin:18px 0;color:#72817b;font-size:14px}
 .danger{font-size:15px;color:#b45345;background:#fff0e9}
@@ -202,7 +202,7 @@ dialog .show-word > svg{width:190px;height:190px}
  .stats{gap:8px;margin-bottom:22px}.stats div{padding:14px 9px;font-size:12px;border-radius:16px}.stats strong{font-size:21px}
  .records{border-radius:18px}.records button{gap:9px;padding:14px 9px}
  .records b{font-size:15px}.records small{font-size:12px}
- .thumb{width:48px;height:48px}.stage{font-size:12px;padding:4px 7px;margin-right:0}
+ .thumb{width:48px;height:48px}.level{font-size:12px;padding:4px 7px;margin-right:0}
  .records .icon{width:16px}
  .progress{margin-bottom:20px}.progress>div{gap:6px;font-size:15px}.progress .meter{width:74px;height:9px;margin:0}.progress b{font-size:15px;min-width:53px}
  .return{font-size:14px;padding:0 11px;gap:4px;min-height:39px}
@@ -239,21 +239,16 @@ dialog .show-word > svg{width:190px;height:190px}
 /* 英语主题与中文汽车馆 */
 .brand small{letter-spacing:.32em}
 .welcome h1{font-size:clamp(34px,3.85vw,50px)}
-.garage-link,.garage-head{display:flex;align-items:center;width:100%;text-align:left;border-radius:25px;gap:18px;padding:14px 30px;background:linear-gradient(106deg,#ddecff,#eef0ff);color:#274c73}
+.garage-link{display:flex;align-items:center;width:100%;text-align:left;border-radius:25px;gap:18px;padding:14px 30px;background:linear-gradient(106deg,#ddecff,#eef0ff);color:#274c73}
 .garage-link{margin-top:22px;min-height:114px}
 .toycar{width:100px;height:85px}
 .garage-title{font-size:23px;font-weight:900;white-space:nowrap}
 .garage-title small{color:#526e8a;margin-top:3px}
-.garage-go,.garage-tools,.examples,.set-start span,.tabs{display:flex;align-items:center;gap:9px}
+.garage-go,.examples,.set-start span,.tabs{display:flex;align-items:center;gap:9px}
 .garage-go{background:white;padding:12px 19px;border-radius:32px;color:#3577c7;box-shadow:0 3px 0 #b7ceeb;white-space:nowrap}
 .examples{margin-left:auto;margin-right:14px;gap:14px}
 .examples > svg{background:white;border-radius:50%;width:66px;height:66px;padding:7px;box-shadow:0 5px 0 #acc1e544}
-.garage-head{padding:20px 24px;margin-bottom:26px}
-.garage-head .title{margin:0}
-.garage-head p{color:#536983;font-size:15px}
-.garage-tools{margin-left:auto;flex-shrink:0;gap:14px}
-.garage-tools button{font-size:15px;padding:0 18px}
-.garage-tools .primary{background:#4289df;box-shadow:0 4px 0 #2b66ac}
+
 .topics{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 .topic{border-radius:22px;padding:7px}
 .art{height:130px;border-radius:17px}
@@ -267,14 +262,13 @@ dialog .show-word > svg{width:190px;height:190px}
 .bg7{background:#ffe9c5;color:#da8b30}.bg8{background:#e5ebff;color:#5e84d9}
 .bg9{background:#d2f3ec;color:#369c9c}
 .sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.car-list .sets{grid-template-columns:repeat(4,minmax(0,1fr))}
+
 .set{background:white;box-shadow:var(--shadow);padding:8px;border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column}
 .set-start{background:#eff9ec;border-radius:16px;color:#20865c;justify-content:space-between;padding:10px 15px;gap:1px;margin-bottom:4px}
 .set-start span{gap:4px;font-size:15px}
 .set-start span+span{font-size:14px}
 .set-start .icon{width:18px}
-.car-list .set-start{background:#e8f2ff;color:#376fb2}
-.car-list h2 .icon{color:#4289df}
+
 .set .tile{display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:12px;flex:1;width:100%;padding:9px;border-radius:14px;font-size:14px}
 .set .tile>svg:first-child{width:66px;height:66px;border-radius:16px;padding:4px}
 .set .tile b{font-size:18px;color:var(--ink);display:block}
@@ -282,7 +276,7 @@ dialog .show-word > svg{width:190px;height:190px}
 .set .tile>.icon{color:#42aa7d;margin-left:auto}
 .set .tile>.logo-bg:first-child,.records .logo-bg,.logo-bg{background:#fff;border:1px solid #e3e8f1}
 .set .tile>.logo-bg+.label{color:var(--ink)}
-.car-list .set .tile>.icon{color:#7397c8}
+
 .choices.emblems button{background:white}
 .choices.emblems .winner{border-color:#25bc7c;background:#eefef3}
 .show-word.logo-bg{background:#fcfdff}
@@ -305,17 +299,13 @@ dialog h2{padding:0 20px}
  .bar nav button{font-size:15px;padding:10px 12px}
  .bar nav{gap:3px}
  .topics{grid-template-columns:repeat(4,minmax(0,1fr))}
- .car-list .sets{grid-template-columns:repeat(2,minmax(0,1fr))}
- .garage-head .toycar{width:82px}
- .garage-tools button{padding:0 12px}
- .garage-head p{max-width:300px}
+
 }
 @media(min-width:761px) and (max-width:900px){
  .bar nav button{font-size:14px;padding:10px 8px;gap:4px}
  .bar nav .icon{display:none}
  .brand{font-size:19px}.brand svg{width:38px}
  .topics{grid-template-columns:repeat(3,minmax(0,1fr))}
- .garage-head{gap:10px}.garage-head .toycar{display:none}
  .set .tile{gap:7px;padding:8px 3px}
  .set .tile b{font-size:16px}
  .word-list .tile .icon{display:none}
@@ -327,10 +317,7 @@ dialog h2{padding:0 20px}
  .toycar{width:70px;height:65px}
  .examples{display:none}
  .garage-go{margin-left:auto;font-size:14px;padding:9px 14px;gap:5px}
- .garage-head{display:grid;gap:12px;grid-template-columns:65px 1fr;padding:17px 20px 21px;border-radius:22px;margin-bottom:16px}
- .garage-head .title h1{font-size:23px}.garage-head p{margin-top:3px;font-size:13px;line-height:1.5}
- .garage-tools{grid-column:1/-1;margin:0;justify-content:center}
- .garage-tools button{min-height:43px;flex:1}
+
  .topics{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
  .topic{display:flex;flex-direction:column;gap:0;border-radius:20px;padding:6px}
  .topic-label{font-size:17px;line-height:1.4;padding:10px 7px 6px;gap:1px}
@@ -347,15 +334,11 @@ dialog h2{padding:0 20px}
  .word-list .tile .icon{display:none}
  .filters{gap:5px}
  .filters button{padding:9px 12px;font-size:13px}
- .car-list .sets{gap:10px}
- .car-list .tile{padding:6px 0;gap:7px;}
- .car-list .tile b{font-size:15px}
- .car-list .set .tile>svg:first-child{width:55px;height:55px;border-radius:12px;padding:2px}
- .car-list .set-start{padding:9px 7px}
+
  .set-start span,.set-start span+span{font-size:13px}
  .set-start span{gap:1px}
  .set-start svg.icon{width:15px}
- .garage-tools{gap:9px}
+
  .welcome h1{font-size:5vw}
  .title{margin-bottom:16px}
  .tiles button{min-width:0}
@@ -369,19 +352,17 @@ dialog h2{padding:0 20px}
  .garage-title{font-size:17px}.garage-title small{font-size:12px}
  .garage-go{font-size:13px;padding:8px 11px;gap:2px}
  .toycar{width:56px;height:52px}
- .garage-head{grid-template-columns:55px 1fr;padding:14px 14px 19px;gap:12px}
- .garage-tools button{font-size:14px;gap:4px;padding:0 6px}
+
  .tag{font-size:11px;gap:4px;padding:5px 8px}
  .welcome h1{font-size:6.1vw}
- .car-list .tile .icon{display:none}
+
  .set{border-radius:16px;padding:6px}
  .set .tile b{font-size:14px}
  .set .tile>span{font-size:13px}
- .car-list .set .tile b{font-size:15px}
- .car-list .set-start span+span{font-size:12px}
+
  .records b{font-size:14px;overflow-wrap:anywhere}
  .records .icon{display:none}
- .records .stage{margin-right:0;flex-shrink:0}
+ .records .level{margin-right:0;flex-shrink:0}
  .filters button{padding:9px 10px}
  .flash h1{font-size:32px}
  .tiles .tile .icon{display:none}
@@ -390,8 +371,7 @@ dialog h2{padding:0 20px}
  .welcome h1{font-size:6.3vw}
  .garage-link .toycar{width:46px}
  .garage-go .icon,.circle,.set-start span+span svg{display:none}
- .car-list .set .tile>svg:first-child{width:44px;height:44px}
- .car-list .set .tile b{font-size:14px}
+
  .count{font-size:12px}
  .section-head h2{font-size:18px}
  .records small{font-size:11px}
@@ -480,6 +460,41 @@ dialog h2{padding:0 20px}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}36%{opacity:1;transform:scale(1.1)}}
 body.still *,body.still *:before,body.still *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){body *,body *:before,body *:after{animation:none!important;transition:none!important}}
+.brand-hall{margin:auto;max-width:990px;color:#203e60}
+.brand-hero{background:linear-gradient(120deg,#e4f3ff,#dce9fc);border-radius:26px;padding:clamp(15px,3vw,28px);position:relative;overflow:hidden}
+.brand-intro{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.brand-intro h1{font-size:clamp(24px,5vw,34px)}
+.brand-intro p{color:#426284;font-size:15px;margin:4px 0}
+.brand-intro svg{width:clamp(65px,22vw,110px);height:auto;border:3px solid white;transform:rotate(5deg);box-shadow:0 3px 12px #4172b526}
+.brand-actions{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin:16px auto 4px}
+.brand-actions button{padding:0 5px;min-height:50px;border-radius:16px;white-space:nowrap;font-size:clamp(15px,3vw,18px);gap:5px;background:white;color:#27558c}
+.brand-actions .primary{background:#2868bc;box-shadow:0 4px #1e5092;color:white}
+.logo-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(29%,133px),1fr));gap:clamp(8px,1.4vw,16px)}
+.logo-wall button{position:relative;border:1px solid #e3eaf1;background:white;border-radius:19px;flex-direction:column;gap:2px;padding:5px 0 10px;font-size:clamp(13px,3.5vw,17px);box-shadow:0 3px 0 #23436408}
+.logo-wall svg.shot{width:80%;height:auto;max-width:105px}
+.logo-wall button[aria-pressed=true]{outline:3px solid #418ce0;background:#f2f9ff}
+.logo-wall button.read:after{content:"";position:absolute;right:8px;top:8px;border-radius:50%;background:#32b584;width:7px;height:7px}
+.brand-hall .section-head{margin:22px 2px 13px}
+.brand-hall h2{font-size:clamp(18px,4vw,23px)}
+.brand-hall small{color:#536982}
+.zoo{max-width:652px;text-align:center;margin:auto}
+.z-bar{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:12px}
+.z-bar .return{min-height:44px;padding:0 12px}
+.z-land{position:relative;width:100%;isolation:isolate;overflow:hidden;background:#d2efe4;border-radius:28px;aspect-ratio:4/3;max-height:45svh;min-height:175px;display:grid;place-items:center}
+.z-land>.shot{width:48%;max-height:90%}
+.z-land>svg.world{position:absolute;inset:0;width:100%;height:100%}
+.z-label{display:flex;justify-content:center;gap:15px;margin:14px auto 10px;font-size:clamp(24px,6vw,34px);line-height:1.24}
+.z-label small{font-size:16px}
+.z-label .icon{color:#168356;width:26px}
+.z-label .shot{width:74px;height:74px;border-radius:22px;border:3px solid white;box-shadow:0 3px 10px #30553424}
+.z-buttons{display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap}
+.z-buttons button{padding:0 16px;min-height:46px;background:#ffedc6;color:#774310;border-radius:22px}
+.z-buttons button+button{color:#116946;background:#def3e4}
+.zoo .actions{margin:16px auto 3px;gap:9px}
+.zoo .actions button{padding:0 16px;min-height:52px;gap:4px;font-size:17px;white-space:nowrap;min-width:0}
+.zoo .actions .primary{flex:1;max-width:220px}
+.zoo .z-buttons:empty{min-height:46px}
+@media(max-height:690px){.z-land{max-height:35svh}.z-label .shot{width:56px;height:56px}.z-label{margin:9px auto}.zoo .actions{margin-top:10px}}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -773,8 +788,7 @@ const topics = [
     ["seal", "海豹", "Seal"],
   ]},
 ];
-const garages = [
-  {name:"国产一组", cards:[
+const garages=[{name:"全部车标",cards:[
     ["cn-byd", "比亚迪"],
     ["cn-geely", "吉利"],
     ["cn-changan", "长安"],
@@ -785,8 +799,6 @@ const garages = [
     ["cn-dongfeng", "东风"],
     ["cn-trumpchi", "传祺"],
     ["cn-roewe", "荣威"],
-  ]},
-  {name:"国产二组", cards:[
     ["cn-nio", "蔚来"],
     ["cn-xpeng", "小鹏"],
     ["cn-li-auto", "理想"],
@@ -797,8 +809,6 @@ const garages = [
     ["cn-denza", "腾势"],
     ["cn-aion", "埃安"],
     ["cn-tank", "坦克"],
-  ]},
-  {name:"欧洲车标", cards:[
     ["cn-volkswagen", "大众"],
     ["cn-bmw", "宝马"],
     ["cn-mercedes-benz", "奔驰"],
@@ -809,8 +819,6 @@ const garages = [
     ["cn-peugeot", "标致"],
     ["cn-citroen", "雪铁龙"],
     ["cn-renault", "雷诺"],
-  ]},
-  {name:"日韩车标", cards:[
     ["cn-toyota", "丰田"],
     ["cn-honda", "本田"],
     ["cn-nissan", "日产"],
@@ -821,8 +829,6 @@ const garages = [
     ["cn-mitsubishi", "三菱"],
     ["cn-kia", "起亚"],
     ["cn-hyundai", "现代"],
-  ]},
-  {name:"更多名车", cards:[
     ["cn-tesla", "特斯拉"],
     ["cn-buick", "别克"],
     ["cn-ford", "福特"],
@@ -833,8 +839,6 @@ const garages = [
     ["cn-mini", "迷你"],
     ["cn-ferrari", "法拉利"],
     ["cn-lamborghini", "兰博基尼"],
-  ]},
-  {name:"国产三组", cards:[
     ["cn-haval", "哈弗"],
     ["cn-wey", "魏牌"],
     ["cn-ora", "欧拉"],
@@ -845,8 +849,6 @@ const garages = [
     ["cn-jetta", "捷达"],
     ["cn-jetour", "捷途"],
     ["cn-exeed", "星途"],
-  ]},
-  {name:"国产四组", cards:[
     ["cn-leapmotor", "零跑"],
     ["cn-deepal", "深蓝"],
     ["cn-avatr", "阿维塔"],
@@ -857,8 +859,6 @@ const garages = [
     ["cn-fangchengbao", "方程豹"],
     ["cn-luxeed", "智界"],
     ["cn-onvo", "乐道"],
-  ]},
-  {name:"国产五组", cards:[
     ["cn-faw", "一汽"],
     ["cn-jac", "江淮"],
     ["cn-jmc", "江铃"],
@@ -869,8 +869,6 @@ const garages = [
     ["cn-yutong", "宇通"],
     ["cn-king-long", "金龙"],
     ["cn-sinotruk", "中国重汽"],
-  ]},
-  {name:"豪华名车", cards:[
     ["cn-bentley", "宾利"],
     ["cn-rolls-royce", "劳斯莱斯"],
     ["cn-aston-martin", "阿斯顿马丁"],
@@ -881,8 +879,6 @@ const garages = [
     ["cn-jaguar", "捷豹"],
     ["cn-maybach", "迈巴赫"],
     ["cn-alfa-romeo", "阿尔法罗密欧"],
-  ]},
-  {name:"环球车标", cards:[
     ["cn-lincoln", "林肯"],
     ["cn-dodge", "道奇"],
     ["cn-hummer", "悍马"],
@@ -893,7 +889,7 @@ const garages = [
     ["cn-infiniti", "英菲尼迪"],
     ["cn-isuzu", "五十铃"],
     ["cn-genesis", "捷尼赛思"],
-  ]},];
+]}];
 const icons = {
  car:'<path d="M3 16v-4l2-3 2-5h10l2 5 2 3v4q0 2-2 2H5q-2 0-2-2ZM5 9h14M6 14h2m8 0h2M6 18v2m12-2v2"/>',
  home:'<path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2z"/>',
@@ -1056,12 +1052,12 @@ const observer = window.IntersectionObserver && new IntersectionObserver(entries
   }
 },{rootMargin:'350px 0px'});
 const swatches={'red': '#ed393d', 'yellow': '#ffdd18', 'blue': '#287be9', 'green': '#26b561', 'purple': '#9855d7', 'pink': '#ff91bd', 'black': '#17191e', 'white': '#ffffff', 'brown': '#955c32', 'color-orange': '#ff8200', 'color-gray': '#83868b', 'color-sky-blue': '#77caff'};
-function svg(id,cls='',cover=false,lazy=false){
+function svg(id,cls='',cover=false,lazy=false,single=false){
   const entry=(cover || id==='new-car')?covers[id]:pictures[id];
   if(!entry)return '<svg aria-hidden="true" class="'+cls+' shot" viewBox="0 0 240 240"><circle cx="120" cy="120" r="93" stroke="#20363022" stroke-width="4" fill="'+swatches[id]+'"/><path d="M53 92Q66 64 96 54" stroke="white" opacity=".35" stroke-width="14" stroke-linecap="round" fill="none"/></svg>';
   // 单卡不解码整张大图。首页和长列表仍共享图集。
-  if(!cover&&!lazy&&pictures[id]){
-    return `<svg aria-hidden="true" class="${cls} shot" viewBox="0 0 224 224"><image width="224" height="224" href="${cardURL(id)}"/></svg>`;
+  if(!cover&&(!lazy||single||id.startsWith('cn-'))&&pictures[id]){
+    return `<svg aria-hidden="true" class="${cls} shot" viewBox="0 0 224 224"><image width="224" height="224" ${lazy&&observer?'data-src':'href'}="${cardURL(id)}"/></svg>`;
   }
   const [file,x,y,w,h,size=288]=entry;
   const attr=lazy && observer?'data-src':'href';
@@ -1109,7 +1105,7 @@ function warmNext(items,item,question=false,effect=''){
     if(!data.auto||!context)return;
     if(effect?data.quiet:selectedVoice(item.car?'zh':'en'))return;
     audioBuffer(effect||clipURL(item,question),'low').catch(()=>{});
-  },600);
+  },250);
 }
 // 仅使用设备本地的美式英语和普通话音色。语音偏好与学习记录独立保存。
 const synth=window.speechSynthesis;
@@ -1227,7 +1223,7 @@ function pronounce(i,question=false,explicit=false,demo=null){
     clearTimeout(startTimer);utterance=null;synth.cancel();fallback();
   };
   say.onerror=fail;
-  startTimer=setTimeout(fail,950);
+  startTimer=setTimeout(fail,450);
   try{synth.speak(say)}catch{fail()}
 }
 // 在触摸事件内唤醒手机音频，不等模块下载或语音请求结束。
@@ -1253,7 +1249,16 @@ async function playClip(url,rate,gen,done,fail,volume=1){
         gain.gain.value=volume;
         node.connect(gain).connect(context.destination);
         node.onended=()=>{if(playing===node)playing=null;node.disconnect();gain.disconnect();done()};
-        node.start();playing=node;
+        // 跳过录音开头的静音，保留辅音前沿。环境音不裁剪。
+        let start=0;
+        if(url.startsWith('audio/clips/')){
+          const pcm=buffer.getChannelData(0);
+          const limit=Math.min(pcm.length,Math.floor(buffer.sampleRate*.2));
+          let n=0;
+          while(n<limit&&Math.abs(pcm[n])<.001)n++;
+          if(n<limit)start=Math.max(0,n/buffer.sampleRate-.025);
+        }
+        node.start(0,start);playing=node;
         return;
       }
     }catch{/* 浏览器解码失败时使用原生播放器 */}
@@ -1335,7 +1340,8 @@ function heading(title,sub){
 }
 const description=i=>i.car?i.zh:i.en+' · '+i.zh;
 function filterBar(){
-  const cats=carMode?garages:topics;
+  if(carMode)return '';
+  const cats=topics;
   return `<div class="filters">${['全部',...cats.map(g=>g.name)].map((name,g)=>`<button data-filter="${g-1}" aria-pressed="${filter===g-1}">${name}</button>`).join('')}</div>`;
 }
 function tabs(){
@@ -1349,15 +1355,35 @@ function tile(i,review=false){
     ${review?`<small>${stat(i).miss?'再试一次':'温故知新'}</small>`:icon('sound')}
   </button>`;
 }
+let brandOrder;
+function brandHall(){
+  brandOrder??=shuffle(bank(true));
+  const count=seen(brandOrder);
+  render(`<section class="brand-hall"><div class="brand-hero">
+    <div class="brand-intro"><div><h1>小登汽车馆</h1><p>每轮随机认 5 个车标</p>
+      <b id="brand-count">已认识 ${count} / ${brandOrder.length}</b></div>${svg('new-car')}</div>
+    <div class="brand-actions">
+      <button class="primary" data-round="-1">${icon('play')}<span>${count?'继续认车标':'开始认车标'}</span></button>
+      <button data-to="review">${icon('repeat')}复习车标</button>
+    </div></div>
+    <div class="section-head"><h2>全部车标</h2><small>点车标，听中文名</small></div>
+    <div class="logo-wall">${brandOrder.map(i=>`<button data-brand="${i.id}" aria-pressed="false" class="${stat(i).seen?'read':''}">${svg(i.id,'',false,true)}${i.zh}</button>`).join('')}</div>
+  </section>`,'cars');
+}
+function readBrand(btn){
+  const i=all.get(btn.dataset.brand);
+  pronounce(i,false,true);
+  touchWord(i);
+  $('.logo-wall [aria-pressed=true]')?.setAttribute('aria-pressed','false');
+  btn.setAttribute('aria-pressed','true');
+  btn.classList.add('read');
+  $('#brand-count').textContent='已认识 '+seen(brandOrder)+' / '+brandOrder.length;
+  $('.brand-actions .primary span').textContent='继续认车标';
+}
 function library(){
-  const groups=carMode?garages:topics;
-  const items=filter===-1?bank(carMode):groups[filter].items;
-
-  const title=carMode?'小登汽车馆':'登登的单词图鉴';
-  const sub=carMode?'100 个品牌 · 每轮随机认 5 个车标':'242 个词条 · 点图听发音，选主题随机学 3 个。';
-  const feature=carMode?`<div class="garage-head">${svg('new-car','toycar')}${heading(title,sub)}
-    <div class="garage-tools"><button class="primary" data-round="${filter}">${icon('play')}${seen(items)?'继续认车标':'开始认车标'}</button>
-    <button class="secondary" data-to="review">复习车标</button><button class="secondary" data-play="garage">我的车库</button></div></div>`:heading(title,sub);
+  if(carMode)return brandHall();
+  const groups=topics;
+  const feature=heading('登登的单词图鉴','242 个词条 · 点图听发音，选主题随机学 3 个。');
   const sections=groups.map((g,k)=>{
     if(filter!==-1&&filter!==k)return '';
     return `<section class="collection">
@@ -1365,7 +1391,7 @@ function library(){
       <button class="set-start" data-round="${k}"><span>${icon('play')}随机学 ${roundSize(carMode)} 个</span><span>${icon('next')}</span></button>
       <div class="set shelf">${g.items.map(i=>tile(i)).join('')}</div></section>`;
   }).join('');
-  render(feature+filterBar()+`<div class="${carMode?'car-list':'word-list'}">${sections}</div>`,carMode?'cars':'gallery');
+  render(feature+filterBar()+`<div class="word-list">${sections}</div>`,'gallery');
 }
 function review(){
   const list=suggested(carMode);
@@ -1389,7 +1415,7 @@ function parentCenter(){
     <h2>小登的${unit}成长记录</h2><p>点击${unit}记录生活中的表现。答题只统计每道题的第一次选择。</p>
     ${filterBar()}<section class="records">${list.map(i=>`<button data-mark="${i.id}">${svg(i.id,'thumb '+background(i),false,true)}
       <span><b>${description(i)}</b><small>看卡 ${stat(i).seen} 次　首次选对 ${stat(i).correct} / ${stat(i).total}</small></span>
-      <span class="stage">${level(i)?'L'+level(i)+' ':''}${stages[level(i)]}</span>${icon('next')}</button>`).join('')}</section>
+      <span class="level">${level(i)?'L'+level(i)+' ':''}${stages[level(i)]}</span>${icon('next')}</button>`).join('')}</section>
     <p class="hint">L1 看过卡片 · L2 曾首次选对 · L3–L5 源自家长观察，仅作家庭学习参考。</p>
     <button class="danger" data-action="reset">清空本机${unit}记录</button>`,'parent');
   refreshSpeakers();
@@ -1439,14 +1465,14 @@ function progress(label,n){
 }
 function lesson(resuming=false){
   const {list,index,isReview,car}=session,i=list[index];
-  const name=isReview?(car?'复习车标':'复习单词'):i.group.name;
+  const name=isReview?(car?'复习车标':'复习单词'):car?'认车标':i.group.name;
   if(!resuming)touchWord(i);
+  if(i.group===topics[0])return animalPage(i,true);
   render(`<section class="lesson">${progress(name,index)}
     <div class="panel flash">${showCard(i)}
     <h1 lang="${car?'zh-CN':'en'}">${titleOf(i)}</h1><p>${car?'小登汽车馆':i.zh}</p>
     <div class="listen-row">${listenBtn(i)}
-    ${!car&&['cat','dog','cow','sheep','pig','frog','chicken'].includes(i.id)?`<button class="explore" data-play="call" data-id="${i.id}">听叫声</button>`:''}
-    <button class="explore" data-play="scene" data-id="${i.id}">${icon('sprout')}${car?'开一开':'玩一玩'}</button></div></div>
+    ${car?'':`<button class="explore" data-play="scene" data-id="${i.id}">${icon('sprout')}玩一玩</button>`}</div></div>
     <div class="actions">${index?'<button class="secondary" data-action="prev">上一个</button>':''}
     <button class="primary" data-action="next">${index+1===list.length?(car?'听音找车标':'听音找图'):'下一个'}${icon('right')}</button></div></section>`,'lesson');
   pronounce(i);
@@ -1580,7 +1606,7 @@ function choose(btn,j){
     pronounce(i,true);return;
   }
   s.done=true;
-  if(!data.stars.includes(i.id)){data.stars.push(i.id);save()}
+  if(!i.car&&!data.stars.includes(i.id)){data.stars.push(i.id);save()}
   const path=$('.trail');
   path.querySelectorAll('span')[s.index].classList.add('lit');
   path.setAttribute('aria-label','回家路上，完成 '+(s.index+1)+' 步');
@@ -1591,7 +1617,7 @@ function choose(btn,j){
   btn.classList.add('winner');
   btn.insertAdjacentHTML('beforeend',icon('check'));
   document.querySelectorAll('[data-choice]').forEach(el=>el.disabled=true);
-  $('#feedback').textContent=i.car?i.zh+' · 车标已收藏':i.en+' · '+i.zh;
+  $('#feedback').textContent=i.car?'找到了！'+i.zh:i.en+' · '+i.zh;
   const replay=$('[data-action="question"]');
   replay.innerHTML=icon('sound')+'再听'+(i.car?'车名':'单词');
   $('#advance').hidden=false;
@@ -1612,7 +1638,7 @@ function finish(){
 
   render(`<section class="lesson"><div class="panel finish">
     <button class="high-five" data-action="high-five"><span aria-hidden="true">🖐️</span><b>和我击个掌吧！</b></button><h1>登登，全部找到了！</h1>
-    <button class="prizes" data-play="${car?'garage':'book'}">${questions.map(j=>svg(j.id)).join('')}查看${car?'车库':'贴纸'}</button>
+    ${car?'':`<button class="prizes" data-play="book">${questions.map(j=>svg(j.id)).join('')}查看贴纸</button>`}
     <p>练习了 ${questions.length} 个${car?'车标':'单词'}</p>
     <div class="activity"><h2>${icon('heart')}亲子小任务</h2>${activity(i)}</div>
     <div class="actions"><button class="secondary" data-to="${car?'cars':'home'}">${car?'回汽车馆':'回到乐园'}</button>
@@ -1680,11 +1706,24 @@ function init(){
     const d=e.target.dataset;
     if(d.i!==undefined){stat(all.get(d.i)).observed[+d.j]=e.target.checked;save()}
   };
+  document.addEventListener('pointerdown',e=>{
+    const btn=e.target.closest('button');
+    if(!btn||btn.disabled||!data.auto)return;
+    const d=btn.dataset;
+    const item=all.get(d.play==='garden'?'cat':d.friend||d.id||d.brand||d.say||d.word);
+    if(!item)return;
+    unlockAudio();
+    if(context&&!selectedVoice(item.car?'zh':'en'))audioBuffer(clipURL(item,false)).catch(()=>{});
+  },{passive:true});
   document.addEventListener('click',e=>{
     const btn=e.target.closest('button');
     if(!btn||btn.disabled)return;
     const d=btn.dataset;
-    if(d.play)openPark(btn);
+    if(d.brand)readBrand(btn);
+    else if(d.friend)animalPage(all.get(d.friend));
+    else if(d.play==='garden'){deck=[];animalPage(all.get('cat'))}
+    else if(d.play==='scene'&&all.get(d.id)?.group===topics[0]){deck=[];animalPage(all.get(d.id))}
+    else if(d.play)openPark(btn);
     else if(d.demo)pronounce(all.get(sampleIds[d.demo]),!!d.ask,true,btn);
     else if(d.to)navigate(d.to);
     else if(d.mode){carMode=d.mode==='cars';navigate(view)}
@@ -1699,19 +1738,76 @@ function init(){
   });
 }
 
-// 两个资源并行按需获取。样式就绪后再切换页面，慢网下也不闪出无样式内容。
+// 每个主题独立洗牌。用同一个队列确定下次显示与提前下载的内容。
+let deck=[];
+function upcoming(item,reset=false){
+  if(reset||!deck.length||deck[0]!==item)deck=[item,...shuffle(item.group.items.filter(j=>j!==item))];
+  deck.shift();
+  if(!deck.length){
+    deck=shuffle(item.group.items);
+    if(deck[0]===item)deck.push(deck.shift());
+  }
+  return deck[0];
+}
+let animalModule,animalPending;
+function getFriends(){
+  return animalPending??=import('./friends.js?v=1').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+}
+function animalPage(i,learning=false){
+  const again=learning?null:upcoming(i);
+  const s=learning?session:null;
+  const next=learning?s.list[s.index+1]:again;
+  const controls=learning?
+    (s.index?'<button class="secondary" data-action="prev">上一个</button>':'')+
+    `<button class="primary" data-action="next">${next?'下一个':'听音找图'}${icon('right')}</button>`:
+    `<button class="secondary" data-friend="${next.id}">${icon('repeat')}换一个</button>
+     <button class="primary" data-play="road" data-id="${i.id}">找朋友${icon('right')}</button>`;
+  const bar=learning?progress(s.isReview?'复习单词':'动物朋友',s.index):
+    `<div class="z-bar"><button class="return" data-to="home">${icon('back')}乐园</button><b>动物朋友</b><button class="return" data-play="park">游戏</button></div>`;
+  render(`<section class="zoo">${bar}
+    <button class="z-land" data-subject="${i.id}" aria-label="和${i.zh}玩">${svg(i.id)}</button>
+    <button class="z-label" data-say="${i.id}">${svg(i.id)}<span lang="en">${i.en}<small lang="zh">${i.zh} · 听单词</small></span>${icon('sound')}</button>
+    <div class="z-buttons"></div><div class="actions">${controls}</div></section>`,learning?'lesson':'park');
+  pronounce(i);
+  if(!learning)touchWord(i);
+  const stage=$('.z-land');
+  const mount=m=>{
+    if(!stage.isConnected)return;
+    const effect=m.mount(stage,i);
+    if(next)warmNext([next],next);
+    else warmNext([],s.questions[0],true);
+    if(effect&&context&&data.auto&&!data.quiet&&!navigator.connection?.saveData)
+      audioBuffer(effect,'low').catch(()=>{});
+  };
+  if(animalModule)mount(animalModule);
+  else {
+    let tapped=false;
+    const load=()=>getFriends().then(m=>{
+      if(!stage.isConnected)return;
+      mount(m);
+      if(tapped)stage.click();
+    }).catch(()=>{
+      if(!stage.isConnected)return;
+      stage.textContent='点我重新加载动画';
+      stage.onclick=load;
+    });
+    stage.onclick=()=>{tapped=true};
+    load();
+  }
+}
+
 let park,parkLoad;
 async function loadPark(){
   const style=document.createElement('link');
   style.rel='stylesheet';
-  style.href='park.css';
+  style.href='park.css?v=3';
   const ready=new Promise((resolve,reject)=>{
     style.onload=resolve;
     style.onerror=reject;
     document.head.append(style);
   });
   try{
-    const [module]=await Promise.all([import('./park.js?media=2'),ready]);
+    const [module]=await Promise.all([import('./park.js?media=3'),ready]);
     return module;
   }catch(error){
     style.remove();
@@ -1761,7 +1857,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
 
 -->
 </body></html>

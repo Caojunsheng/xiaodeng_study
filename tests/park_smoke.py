@@ -33,7 +33,7 @@ def exercise(page, url):
     page.on("request", lambda r: requests.append(r.url))
     page.set_default_timeout(8000)
     page.goto(url)
-    assert not any("/audio/" in path or "/park." in path for path in requests)
+    assert not any("/audio/" in path or "/friends." in path or "/park." in path for path in requests)
     assert page.evaluate("all.size===342 && [...all.keys()].every(id=>pictures[id]||swatches[id])")
 
     def click(selector):
@@ -69,20 +69,23 @@ def exercise(page, url):
     # Use real controls so the test also exercises persisted teacher settings.
     click("#parent")
     page.select_option('[data-setting="advance"]', "manual")
-    for mode in ("sound", "hide", "feed", "bubble", "road", "parking", "english", "cars"):
+    for mode in ("sound", "hide", "feed", "bubble", "road", "english", "cars"):
         home()
         game = mode not in ("english", "cars")
         if game:
             play("park")
-            if mode == "parking":
-                play("garage")
             play(mode)
         else:
             if mode == "cars":
                 click('nav [data-to="cars"]')
             click('[data-round="-1"]')
-            play("scene")
-            play("resume")
+            if mode == "cars":
+                assert not page.locator(".explore").count()
+            elif page.locator(".explore").count():
+                play("scene")
+                play("resume")
+            else:
+                page.wait_for_selector(".world")
             for _ in range(5 if mode == "cars" else 3):
                 click('[data-action="next"]')
         if mode == "sound":
@@ -92,7 +95,7 @@ def exercise(page, url):
             before = page.evaluate("id=>stat(all.get(id)).total", target)
             click(f'[data-choice]:not([data-choice="{target}"])')
             click(f'[data-choice="{target}"]')
-            assert page.evaluate("id=>data.stars.includes(id)", target)
+            assert page.evaluate("id=>data.stars.includes(id)", target) == (mode != "cars")
             assert page.evaluate("id=>stat(all.get(id)).total", target) == before + int(not game)
             assert "登登，你真棒" in page.inner_text("#cheer")
             if n == 0:
@@ -112,17 +115,59 @@ def exercise(page, url):
     play("swim")
     home()
     play("garden")
-    play("animate")
-    play("listen")
+    page.wait_for_selector(".world")
+    click(".z-land")
+    click(".z-buttons button:last-child")
     home()
     play("book")
-    play("garage")
-    play("scene")
-    for control in ("lamp", "horn", "drive", "stop", "wash"):
-        play(control)
+    click('nav [data-to="cars"]')
+    assert page.locator("[data-brand]").count() == 100
+    click("[data-brand]")
+    page.wait_for_selector("[data-brand][aria-pressed=true]")
     assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    # Review, saved family observations and the two separate progress stores.
+    click('nav [data-to="gallery"]')
+    click('[data-filter="1"]')
+    click('[data-word="apple"]')
+    click('dialog [data-say="apple"]')
+    click('dialog .close')
+    click('#parent')
+    click('[data-filter="1"]')
+    click('[data-mark="apple"]')
+    click('dialog input[data-j="1"]')
+    click('dialog .close')
+    page.reload()
+    assert page.evaluate("stat(all.get('apple')).observed[1]")
+    for mode in ('words', 'cars'):
+        click('nav [data-to="review"]')
+        click(f'[data-mode="{mode}"]')
+        click('[data-action="review"]')
+        assert page.evaluate('session.isReview && !!session.car') == (mode == 'cars')
+        click('[data-action="next"]')
+        click('[data-action="prev"]')
+        assert page.evaluate('session.index===0')
+    click('#parent')
+    click('[data-action="reset"]')
+    click('[data-action="clear"]')
+    assert page.evaluate("seen(bank(true))===0 && seen(bank(false))>0")
+    home()
+    click('#parent')
+    click('[data-setting="still"]')
+    page.select_option('[data-setting="advance"]', 'auto')
+    home()
+    play('garden')
+    page.wait_for_selector('.world')
+    click('.z-land')
+    assert page.evaluate("!$('.z-land').getAnimations({subtree:true}).length")
+    page.evaluate("start([all.get('apple')])")
+    click('[data-action="next"]')
+    click('[data-choice="apple"]')
+    page.wait_for_selector('.finish')
+    click('.high-five')
+    assert "击掌成功" in page.inner_text('#cheer')
+    print("Gallery, review, settings, observations, reset, auto advance and high five OK")
     assert not errors, errors
-    print("Collections, sound, scenes and garage OK")
+    print("Collections, sound, scenes and logos OK")
 
 
 if __name__ == "__main__":
