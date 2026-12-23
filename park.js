@@ -1,4 +1,4 @@
-// 首页不请求游戏模块、样式或声音。学习进度、点读和答对反馈由主页面统一管理。
+// 首页不请求游戏模块或游戏样式。学习进度、点读和答对反馈由主页面统一管理。
 let musicTimer, note=0, musicContext;
 // 已打开的旧首页可能在发布后才首次进入乐园，沿用它的停止音效接口。
 const legacyFx=typeof playClip==='undefined'?new Audio():null;
@@ -60,6 +60,23 @@ function menuPage(){
   <div class="game-list">${Object.entries(games).map(([k,[symbol,name,hint]])=>
     play(k,`<span>${symbol}</span><b>${name}<small>${hint}</small></b>`,'game-link')).join('')}</div>
   <h2>主题探索</h2><div class="themes">${topics.map((g,n)=>play('scene',g.name,'secondary',shuffle(g.items)[0].id)).join('')}</div></section>`,'park');
+  // 在菜单停留时准备实际要玩的首题，离开菜单即取消。
+  plans=new Map();
+  if(!navigator.connection?.saveData&&data.auto&&context){
+    const list=$('.game-list');
+    const modes=['feed','sound','hide','bubble','road'];
+    function prepare(){
+      if(!list.isConnected||document.hidden||!modes.length)return;
+      const mode=modes.shift(),round=planGame(mode),item=round.questions[0];
+      plans.set(mode,round);
+      if(mode==='sound'||!selectedVoice('en')){
+        const url=mode==='sound'?'audio/nature/'+calls[item.id]+'.mp3':clipURL(item,mode!=='feed');
+        audioBuffer(url,'low').catch(()=>{});
+      }
+      setTimeout(prepare,400);
+    }
+    setTimeout(prepare,100);
+  }
 }
 function album(){
   const owned=data.stars.map(id=>all.get(id)).filter(i=>!i.car);
@@ -76,20 +93,25 @@ function album(){
 }
 
 // 游戏只奖励贴纸，避免把猜声音和翻草丛记作英语听力成绩。
-function beginGame(mode,first){
+function planGame(mode,first){
   const pool=mode==='sound'?ids(Object.keys(calls)):mode==='feed'?ids(Object.keys(meals)):
     mode==='bubble'?shuffle([topics[1],topics[2],topics[5]])[0].items:topics[0].items;
   const fresh=shuffle(pool.filter(i=>i!==first)).sort((a,b)=>
     Number(data.stars.includes(a.id))-Number(data.stars.includes(b.id)));
   const questions=fresh.slice(0,first?2:3);
   if(first)questions.unshift(first);
-  carMode=false;
   const choices=questions.map(i=>{
     const peers=mode==='feed'?pool:i.group.items;
     const others=shuffle(peers.filter(j=>j!==i)).slice(0,mode==='road'?1:2);
     return shuffle([i,...others]);
   });
-  session={car:carMode,list:questions,questions,index:0,wins:0,game:{mode,choices,question,ask,retry,win}};
+  return {car:false,list:questions,questions,index:0,wins:0,game:{mode,choices,question,ask,retry,win}};
+}
+let plans;
+function beginGame(mode,first){
+  carMode=false;
+  session=(!first&&plans?.get(mode))||planGame(mode,first);
+  plans=null;
   quiz();
 }
 function question(s,i){
@@ -113,7 +135,7 @@ function question(s,i){
 }
 function ask(explicit){
   const s=session,i=s.questions[s.index];
-  if(s.game.mode==='sound')sound(calls[i.id],explicit);
+  if(s.game.mode==='sound'){if(explicit||data.auto)sound(calls[i.id],true)}
   else pronounce(i,s.game.mode!=='feed',explicit);
 }
 function reveal(btn){

@@ -2,7 +2,7 @@
 
 [进入英语乐园](https://caojunsheng.github.io/xiaodeng_study/)　·　[直接进入中文汽车馆](https://caojunsheng.github.io/xiaodeng_study/#cars)
 
-适合亲子一起使用的静态学习网页，无需安装、注册或配置后端。在线版 `index.html` 只预载首页缩略图，图鉴滚动到附近时加载对应图集。学习和游戏只加载当前所需的小图与录音。进入题目后，后台提前准备下一题的图片和声音。浏览器报告开启节省流量时跳过预取。
+适合亲子一起使用的静态学习网页，无需安装、注册或配置后端。在线版 `index.html` 优先加载首页缩略图，图鉴滚动到附近时加载对应图集。学习和游戏只加载当前所需的小图与录音。进入题目后，后台提前准备下一题的图片和声音。浏览器报告开启节省流量时跳过预取。
 
 需要离线使用时，下载 [单文件版](./offline.html)。它是独立的经典版，不包含下方的互动乐园。保留原有内嵌图片和 684 段语音，约 21 MB。
 
@@ -53,7 +53,7 @@
 
 ## 维护
 
-在线版需要同时发布 `index.html`、`friends.js`、`park.js`、`park.css`、`images/` 和 `audio/`。首页图集在 `images/home.webp`，学习图集坐标见 `pictures`，首页坐标见 `covers`。每个 `audio/<卡片 ID>.json` 按顺序存放原始点读、问句两个 MP3 数据网址。保持卡片 ID 和存储键不变即可沿用线上进度。单文件版独立维护。
+在线版需要同时发布 `index.html`、`friends.js`、`park.js`、`park.css`、`media-worker.js`、`images/` 和 `audio/`。首页图集在 `images/home.webp`，学习图集坐标见 `pictures`，首页坐标见 `covers`。每个 `audio/<卡片 ID>.json` 按顺序存放原始点读、问句两个 MP3 数据网址。保持卡片 ID 和存储键不变即可沿用线上进度。单文件版独立维护。
 
 游戏、学习和单张卡片使用 `images/cards/` 的 224 像素 WebP 图片。录音从 `audio/clips/` 分开读取，问句使用 `find-` 前缀。音效仍保存在 `audio/nature/`。音频首次播放后最多缓存 14 段解码结果，预取图片最多保留 16 张。替换原始图集或语音 JSON 后，使用 Python 3 和支持 WebP 的 ImageMagick 6 执行 `python3 tools/build_media.py`，一并发布生成的文件。
 
@@ -63,7 +63,7 @@
 
 在装有 Python Playwright 和 Chromium 的开发环境中执行 `python3 tests/park_smoke.py`。测试会自行启动临时静态服务，用独立浏览器检查首屏请求、五种游戏、英语和车标练习、首次答题统计、鼓励播放、收藏恢复、水族馆和汽车馆。再运行 `python3 tests/catalog_smoke.py` 检查全部 242 个英语词条、100 个车标的卡片和录音、英语主题洗牌以及窄屏排版。网页运行不依赖这些测试工具。
 
-首页只使用已有的封面图集和图标。动物页按需载入 `friends.js`，进入游戏乐园时并行加载 `park.js` 和 `park.css`，声音文件按交互加载。维护时可在浏览器的网络面板关闭缓存，确认重载首页不会请求乐园模块或音频。
+首页加载完毕后，在允许自动发音和预取时准备小猫的单词录音。进入游戏菜单时分批准备首题声音。图鉴使用 images/thumbs/ 中的半尺寸图集。HTTPS 或 localhost 下 media-worker.js 按访问缓存本站 WebP 和 MP3，不缓存页面和脚本。替换同名媒体文件时请递增 worker 中的版本号。建议在浏览器网络面板检查首屏没有提前请求乐园模块。
 
 ## 素材说明
 
