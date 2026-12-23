@@ -1,3 +1,4 @@
+import {extra,illustrate,perform} from "./stories.js?v=1";
 // 首页不请求游戏模块或游戏样式。学习进度、点读和答对反馈由主页面统一管理。
 let musicTimer, note=0, musicContext;
 // 已打开的旧首页可能在发布后才首次进入乐园，沿用它的停止音效接口。
@@ -227,7 +228,7 @@ function scene(i,fromLesson=false,swapped=false){
   </section>`,'park');
   if(phrases[id])bindScene(i);
   pronounce(i);
-  $('.main-toy').setAttribute('aria-label',task);
+  $('.main-toy').setAttribute('aria-label',phrases[id]?.[1]||task);
   root.querySelectorAll('.pick').forEach((btn,k)=>{
     btn.setAttribute('aria-label',group.items[k].zh);
     if(btn.dataset.id===id){
@@ -392,6 +393,7 @@ const phrases={
 };
 
 // Local coordinates keep the excavator pins shared by the two adjoining links.
+Object.assign(phrases,extra);
 function picture(id){
  const shapes={
  apple:'<path d="M0 37Q121 3 164 51" fill="none" stroke="#75402c" stroke-width="17"/><g class="part"><path d="M160 49C207 19 196 110 160 98C127 112 110 21 160 49" fill="#dd362e"/><path d="M158 49Q125 44 131 26Q157 22 158 49" fill="#55982e"/><ellipse cx="141" cy="63" rx="5" ry="10" fill="#ffb098"/></g><path fill="#c18437" d="M93 138H227L211 192H109Z"/><path stroke="#f9bb52" stroke-width="9" d="M90 139H230M104 158H216M109 178H211"/>',
@@ -409,7 +411,7 @@ function picture(id){
  whale:'<path d="M41 143Q54 50 165 107Q242 162 265 102Q214 103 226 64Q260 66 268 87Q293 48 313 75Q312 99 278 104Q246 205 85 178Q40 175 41 143" fill="#285d91"/><path fill="#a2d7e8" d="M42 148Q86 169 160 144Q256 206 83 177Q52 171 42 148"/><circle cx="86" cy="126" r="7"/><circle cx="84" cy="124" r="2" fill="white"/><path fill="#407cb0" d="M126 121Q127 174 191 172L170 145"/><path class="spout" d="M113 93Q83 18 53 58M113 93Q131 8 179 56M113 93L112 29" stroke="#f6fdff" stroke-linecap="round" stroke-width="10" fill="none"/>',
  rain:'<text x="160" y="131">🌧️</text>'
  };
- if(id==='red'||id==='blue')return carArt();
+ if(swatches[id])return carArt();
  const wheel=x=>`<g class="rim"><circle cx="${x}" cy="160" r="26" fill="#263645"/><circle cx="${x}" cy="160" r="16" fill="#c4ced2"/><path stroke="#596779" stroke-width="6" d="M${x-13} 160h26M${x} 147v26"/></g>`;
  const bus=id==='bus';
  const road=`<g class="lanes" stroke="#fff" stroke-width="4" stroke-dasharray="25 20"><path d="M-400 199H740"/></g><g class="vehicle"><path fill="${bus?'#267aba':'#de422e'}" stroke="#304654" stroke-width="3" d="${bus?'M31 158V49Q31 29 53 29H260Q286 29 286 65V158Z':'M20 156V117Q20 98 68 95L101 57H189L234 96Q300 96 300 133V156Z'}"/><path fill="#bce8f6" d="${bus?'M44 45H270V87H44Z':'M87 94L110 65H184L216 94Z'}"/><path stroke="#28485a" stroke-width="6" d="M148 64V97"/><path d="M45 105H145" stroke="white" opacity=".8" stroke-width="6"/><path stroke="#ffdb75" stroke-width="9" d="M271 119h12"/><rect x="25" y="118" width="13" height="17" rx="5" fill="#ffa68b" class="brake"/>${bus?'<rect x="161" y="44" width="58" height="114" fill="#1c3848"/><g fill="#8ec7d1" stroke="#293e45" stroke-width="4"><rect class="left" x="163" y="46" width="27" height="109"/><rect class="right" x="190" y="46" width="27" height="109"/></g>':''}${wheel(81)+wheel(249)}</g>`;
@@ -424,7 +426,7 @@ function picture(id){
  <path class="pile" d="M175 184Q201 111 250 184" fill="#ac6438"/>
  <path d="M266 154H317L311 189H274Z" fill="#3677a0"/><path stroke="#96c2ce" stroke-width="6" d="M265 154H319"/>
  <path class="load" fill="#95552f" d="M268 151Q291 126 315 151Z"/>`;
- return `<svg viewBox="0 0 320 210" class="story" text-anchor="middle" font-size="94"><defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffdd62"/><stop offset="1" stop-color="#ec8916"/></linearGradient></defs>${id==='excavator'?dig:shapes[id]||road}</svg>`;
+ return `<svg viewBox="0 0 320 210" class="story" text-anchor="middle" font-size="94"><defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffdd62"/><stop offset="1" stop-color="#ec8916"/></linearGradient></defs>${extra[id]?illustrate(all.get(id)):id==='excavator'?dig:shapes[id]||road}</svg>`;
 }
 function bindScene(i){
  const stage=$('.stage'),phrase=$('.phrase'),id=i.id;
@@ -448,6 +450,7 @@ function bindScene(i){
    current={text,url:'audio/actions/'+k+'.mp3'};
    phrase.innerHTML='<b lang="en">'+text+'</b><small>'+zh+'</small>';
    step=(step+1)%names.length;
+   stage.querySelector('.main-toy').setAttribute('aria-label',phrases[names[step]][1]);
    ready=performance.now()+(quiet?150:1600);
    stage.classList.add('changed','active');
    stage.dataset.phase=k;
@@ -492,8 +495,9 @@ function bindScene(i){
      case 'boots':for(const part of ['.part','.other'])animate(part,['translateY(48px)',rest],part==='.part'?650:1400);break;
      case 'crab':slide('.part',0,22,25,53,56,85);rotate('.part g path:first-child',0,9,0,-9,0);break;
      case 'whale':animate('.spout',[{opacity:0,transform:'translateY(33px)'},{opacity:1},{opacity:0}]);break;
+     default:perform(id,{animate,slide,rotate,fade});
    }
-   const fx={excavator:'sand',excavator1:'lift',excavator2:'sand',clap:'clapping',milk:'pouring_water',rain:'rain',whale:'water_drops',car:'engine',bus2:'engine'}[k];
+   const fx={excavator:'sand',excavator1:'lift',excavator2:'sand',clap:'clapping',milk:'pouring_water',rain:'rain',whale:'water_drops',car:'engine',bus2:'engine','dump-truck':'sand','garbage-truck':'lift','fire-truck':'lift'}[k]||effects[k];
    say(false);
    if(fx&&data.auto&&!data.quiet&&context){
      const gen=audioGeneration;
