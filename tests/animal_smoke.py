@@ -38,13 +38,23 @@ with local_server() as url, sync_playwright() as pw:
         }"""), animal
         p.wait_for_function('log.length>0')
         assert ev("""async()=>log[0]===await audioBuffer(clipURL(all.get($('.z-land').dataset.subject)))""")
-        ev("""()=>{log.length=0; for(let i=0;i<4;i++)$('.z-land').click()}""")
-        assert ev("$('.world').getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations!==Infinity)")
+        assert ev("""()=>{
+          log.length=0;
+          const stage=$('.z-land');
+          const runs=()=>stage.getAnimations({subtree:true});
+          if(runs().length)return false;
+          for(let i=0;i<4;i++){
+            const old=runs();
+            stage.click();
+            if(!runs().some(a=>!old.includes(a)))return false;
+          }
+          return true;
+        }"""), animal
         effect = effects.get(animal)
         p.wait_for_function('log.length>='+('2' if effect else '1'))
-        assert ev("""async()=>log.at(-1)===await audioBuffer(clipURL(all.get($('.z-land').dataset.subject)))""")
+        assert ev("async url=>log[0]===await audioBuffer(url)", f"audio/actions/{animal}.mp3"), animal
         if effect:
-            assert ev("async url=>log[0]===await audioBuffer(url)", effect)
+            assert ev("async url=>log[1]===await audioBuffer(url)", effect)
         assert ev('log.length') == (2 if effect else 1), animal
         ev("log.length=0;$('.z-label').click()")
         p.wait_for_function("log.length===1")
