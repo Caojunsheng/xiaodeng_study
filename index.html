@@ -1197,21 +1197,25 @@ function stopSound(){
   player.pause();
   document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
 }
-function pronounce(i,question=false,explicit=false,demo=null){
+function pronounce(i,question=false,explicit=false,demo=null,action=null){
   stopSound();
   if(!data.auto&&!explicit)return;
   const gen=audioGeneration,lang=i.car?'zh':'en',v=selectedVoice(lang);
   const button=demo||(dialog.open?dialog:root).querySelector('.listen');
   button?.classList.add('playing');
-  const done=()=>{if(gen===audioGeneration)button?.classList.remove('playing')};
+  const done=()=>{
+    if(gen!==audioGeneration)return;
+    button?.classList.remove('playing');
+    action?.finish();
+  };
   const fallback=()=>{
     if(gen!==audioGeneration)return;
     if(demo)voiceStatus(v?'本机声音暂时不可用，正在播放原录音。':'正在试听原录音。');
-    recording(i,question,gen,done);
+    recording(i,question,gen,done,action?.url);
   };
   if(!v){fallback();return}
   if(demo)voiceStatus('试听音色 · '+v.name);
-  const text=question?promptFor(i):i.car?i.zh+'。':i.en.toLowerCase()+'.';
+  const text=action?.text||(question?promptFor(i):i.car?i.zh+'。':i.en.toLowerCase()+'.');
   const say=new SpeechSynthesisUtterance(text);
   utterance=say;
   say.lang=v.lang;say.voice=v;say.rate=speeds[teacher.pace][i.car?1:0];
@@ -1270,8 +1274,8 @@ async function playClip(url,rate,gen,done,fail,volume=1){
     await player.play();
   }catch{if(gen===audioGeneration){done();fail()}}
 }
-function recording(i,question,gen,done){
-  playClip(clipURL(i,question),speeds[teacher.pace][2],gen,done,()=>{
+function recording(i,question,gen,done,url=clipURL(i,question)){
+  playClip(url,speeds[teacher.pace][2],gen,done,()=>{
     voiceStatus('播放失败，请检查网络或切换音色。');tell('请检查网络或切换音色后重听');
   });
 }
@@ -1752,7 +1756,7 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=2').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=3').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
@@ -1773,11 +1777,11 @@ function animalPage(i,learning=false){
   const stage=$('.z-land');
   const mount=m=>{
     if(!stage.isConnected)return;
-    const effect=m.mount(stage,i);
+    const actionURL=m.mount(stage,i);
     if(next)warmNext([next],next);
     else warmNext([],s.questions[0],true);
-    if(effect&&context&&data.auto&&!data.quiet&&!navigator.connection?.saveData)
-      audioBuffer(effect,'low').catch(()=>{});
+    if(context&&data.auto&&!selectedVoice('en')&&!navigator.connection?.saveData)
+      audioBuffer(actionURL,'low').catch(()=>{});
   };
   if(animalModule)mount(animalModule);
   else {

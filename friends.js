@@ -227,21 +227,11 @@ function direct(stage,id){
       run.onfinish=run.oncancel=()=>b.remove();
     }
   };
-  if(!reduced()&&stage.animate){
-    move('eye',['scaleY(1)','scaleY(1)','scaleY(.06)','scaleY(1)'],220);
-    stage.querySelectorAll('.z-eye').forEach(el=>{
-      el.animate([{transform:'scaleY(1)'},{transform:'scaleY(1)',offset:.93},{transform:'scaleY(.06)',offset:.96},{transform:'scaleY(1)'}],{duration:3400,iterations:Infinity});
-    });
-    move('breath',[still,translate(0,-3),still],2600,Infinity);
-    move('cloud',[still,translate(27,0),still],17500,Infinity);
-    rock('idle',2.5,3600,Infinity,'bottom');
-    move('arrival',[{opacity:0,transform:translate(-16,12,-4)},{opacity:1,transform:still}],340);
-  }
   let run=0;
   return ()=>{
     run++;
     if(reduced()||!stage.animate){stage.style.boxShadow=run%2?'inset 0 0 0 4px #5dbe82':'none';return}
-    for(const a of stage.getAnimations({subtree:true}))if(a.effect.getTiming().iterations!==Infinity)a.cancel();
+    for(const a of stage.getAnimations({subtree:true}))a.cancel();
     const sign=run%2?1:-1;
     rock('ear',8,310);
     switch(id){
@@ -287,13 +277,39 @@ function direct(stage,id){
     }
   };
 }
+const sentences={
+  cat:"The cat bats the yarn.",
+  dog:"The dog plays ball.",
+  rabbit:"The rabbit hops.",
+  panda:"The panda eats bamboo.",
+  lion:"The lion roars.",
+  tiger:"The tiger pounces.",
+  monkey:"The monkey eats a banana.",
+  elephant:"The elephant sprays water.",
+  giraffe:"The giraffe reaches for leaves.",
+  horse:"The horse trots.",
+  cow:"The cow eats grass.",
+  sheep:"The sheep shakes.",
+  pig:"The pig nudges an apple.",
+  duck:"The duck swims.",
+  chicken:"The chicken pecks.",
+  goose:"The goose flaps its wings.",
+  zebra:"The zebra runs.",
+  bear:"The bear eats honey.",
+  fox:"The fox wags its tail.",
+  squirrel:"The squirrel eats a nut.",
+  mouse:"The mouse sniffs the cheese.",
+  frog:"The frog catches a bug.",
+  snail:"The snail stretches.",
+  penguin:"The penguin slides.",
+};
 export function mount(stage,item){
   const id=item.id,[top,bottom,label,sound]=friends[id];
   const [x,y]=({tiger:[299,81],fox:[296,82],monkey:[309,76],frog:[310,119],giraffe:[332,77],chicken:[335,239],snail:[334,55],lion:[319,79],cow:[335,240]})[id]||[304,232];
   stage.innerHTML=`<svg class="world" viewBox="0 0 400 300" aria-hidden="true">
     ${glow(top,bottom,'coat')}${landscape(id)}
     ${oval(200,253,112,13,'#29553d26')}
-    ${at(200,155,joint('arrival',joint('breath',joint('idle',joint('animal',animal(id))))))}
+    ${at(200,155,joint('arrival',joint('animal',animal(id))))}
     ${at(x,y,joint('toy',prop(id)))}</svg>`;
   stage.querySelector('.z-tongue')?.setAttribute('opacity',0);
   stage.setAttribute('aria-label',label);
@@ -302,32 +318,32 @@ export function mount(stage,item){
   const soundLabel=['dog','cat','frog','cow','pig','sheep','hen'].includes(sound)?'听叫声':'听音效';
   if(controls)controls.innerHTML=`<button>${icon('play')}${label}</button>${url?`<button>${icon('sound')}${soundLabel}</button>`:''}`;
   const act=direct(stage,id);
-  let active=-1;
-  function interact(explicit=false){
-    // 连点时保留完整动作和发音，切换或手动点读会使旧回调失效。
-    if(!explicit&&active===audioGeneration){
-      const moving=stage.getAnimations?.({subtree:true}).some(a=>a.effect.getTiming().iterations!==Infinity);
-      if(moving)return;
-      // 音效比动作长时允许再玩，避免打断正在读的单词。
-      if(playing||utterance||!player.paused){act();return}
+  const action={
+    text:sentences[id],
+    url:'audio/actions/'+id+'.mp3',
+    finish(){
+      if(!stage.isConnected||document.hidden||!data.auto||data.quiet||!url)return;
+      playClip(url,1,audioGeneration,()=>{},()=>{},.65);
     }
+  };
+  let lastTap=-Infinity,spoken=-1;
+  stage.onclick=()=>{
+    // 每次轻触都重新起跳。快速连点只合并语音，不锁住动作。
     act();
-    if(url&&(explicit||(data.auto&&!data.quiet))){
-      stopSound();
-      const gen=audioGeneration;
-      const read=()=>{
-        if(gen!==audioGeneration||!stage.isConnected||document.hidden||!data.auto)return;
-        pronounce(item);
-        active=audioGeneration;
-      };
-      playClip(url,1,gen,explicit?()=>{}:read,explicit?()=>tell('请点一下再试试'):read,.78);
-    }else if(data.auto)pronounce(item);
-    active=audioGeneration;
-  }
-  stage.onclick=()=>interact();
+    const now=performance.now();
+    const repeat=spoken===audioGeneration&&now-lastTap<450;
+    lastTap=now;
+    if(!data.auto||repeat)return;
+    pronounce(item,false,false,null,action);
+    spoken=audioGeneration;
+  };
   if(controls){
     controls.firstChild.onclick=stage.onclick;
-    if(url)controls.lastChild.onclick=()=>interact(true);
+    if(url)controls.lastChild.onclick=()=>{
+      act();
+      stopSound();
+      playClip(url,1,audioGeneration,()=>{},()=>tell('请点一下再试试'),.78);
+    };
   }
-  return url;
+  return action.url;
 }
