@@ -1506,6 +1506,64 @@ function review(){
     <div class="actions"><button class="primary" data-action="review">${icon('play')}复习${unit}</button></div>`:
     `<section class="panel empty">${svg(carMode?'car':'cat')}<h2>先认识几个${unit}吧！</h2><p>学过的${unit}会出现在这里。</p><button class="primary" data-to="${carMode?'cars':'gallery'}">去学习 ${icon('right')}</button></section>`),'review');
 }
+const packPrefix='dengdeng-play-'+new URL('./',location.href).href;
+let downloading;
+async function showPacks(panel){
+ if(!panel||!window.caches||!navigator.serviceWorker)return;
+ try{
+  const packs=await (await fetch('pack.json')).json();
+  panel.innerHTML='<h2>离线玩耍</h2><p>下载后，断网也能从首页进入动物或车辆自由玩。清理不会删除学习记录。</p>';
+  for(const [n,pack] of packs.entries()){
+    const row=document.createElement('div');
+    row.className='actions';
+    row.innerHTML='<b>'+pack.name+' · 24 个 · 约 '+pack.mb+' MB</b><button class="secondary">下载</button><button hidden>清理</button>';
+    panel.append(row);
+    const [button,clear]=row.querySelectorAll('button');
+    const prefix=packPrefix+n+'-';
+    const names=async()=> (await caches.keys()).filter(key=>key.startsWith(prefix));
+    const existing=await names();
+    clear.hidden=!existing.length;
+    if(existing.length){
+      const cache=await caches.open(existing.at(-1));
+      const saved=new Set((await cache.keys()).map(r=>r.url));
+      button.textContent=pack.files.every(path=>saved.has(new URL(path,location.href).href))?'重新下载':'修复';
+    }
+    clear.onclick=async()=>{
+      if(downloading)return;
+      await Promise.all((await names()).map(key=>caches.delete(key)));
+      clear.hidden=true;button.textContent='下载';
+    };
+    button.onclick=async()=>{
+      if(downloading){if(downloading.button===button)downloading.ctrl.abort();else tell('请等当前内容下载完');return}
+      const ctrl=new AbortController(),key=prefix+Date.now();
+      downloading={button,ctrl};
+      try{
+        button.textContent='准备中 · 取消';
+        await navigator.serviceWorker.register('./media-worker.js');
+        const cache=await caches.open(key);
+        const files=pack.files.filter(f=>f!=='index.html');
+        const saveFile=async url=>{
+          const res=await fetch(url,{signal:ctrl.signal});
+          if(!res.ok||res.status!==200||(!url.endsWith('html')&&res.headers.get('content-type')?.includes('text/html')))throw Error(url);
+          await cache.put(url,res);
+        };
+        for(let k=0;k<files.length;k+=4){
+          await Promise.all(files.slice(k,k+4).map(saveFile));
+          button.textContent=Math.min(k+4,files.length)+'/'+files.length+' · 取消';
+        }
+        // Index written last marks a complete pack.
+        await saveFile('index.html');
+        for(const old of await names())if(old!==key)await caches.delete(old);
+        clear.hidden=false;button.textContent='重新下载';tell(pack.name+'已就绪');
+      }catch{
+        const cancelled=ctrl.signal.aborted;
+        ctrl.abort();await caches.delete(key);
+        button.textContent='重新下载';tell(cancelled?'已取消':'下载未完成，请联网重试');
+      }finally{downloading=null}
+    };
+  }
+ }catch{panel.textContent='请联网加载离线内容清单'}
+}
 function parentCenter(){
   const items=bank(carMode),unit=carMode?'车标':'单词';
   const sum=field=>items.reduce((n,i)=>n+stat(i)[field],0);
@@ -1516,7 +1574,7 @@ function parentCenter(){
     <div class="teachers"><h2>乐园偏好</h2><div class="kid-settings">
     ${[['quiet','关闭环境音效'],['still','减少动态效果'],['music','探索场景轻音乐']].map(([key,label])=>`<label><input type="checkbox" data-setting="${key}" ${data[key]?'checked':''}> ${label}</label>`).join('')}
     </div><p>英语和鼓励语音由顶部的声音开关控制。听声猜动物仍可手动播放题目。</p></div>
-    ${voicePanel()}
+    ${voicePanel()}<section class="teachers" id="packs"></section>
     <h2>小登的${unit}成长记录</h2><p>点击${unit}记录生活中的表现。答题只统计每道题的第一次选择。</p>
     ${filterBar()}<section class="records">${list.map(i=>`<button data-mark="${i.id}">${svg(i.id,'thumb '+background(i),false,true)}
       <span><b>${description(i)}</b><small>看卡 ${stat(i).seen} 次　首次选对 ${stat(i).correct} / ${stat(i).total}</small></span>
@@ -1524,6 +1582,7 @@ function parentCenter(){
     <p class="hint">L1 看过卡片 · L2 曾首次选对 · L3–L5 源自家长观察，仅作家庭学习参考。</p>
     <button class="danger" data-action="reset">清空本机${unit}记录</button>`,'parent');
   refreshSpeakers();
+  showPacks($('#packs'));
 }
 function modal(title,body){
   stopSound();
@@ -1865,7 +1924,7 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=6').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=7').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
@@ -1912,16 +1971,24 @@ function animalPage(i,learning=false){
 
 let park,parkLoad;
 async function loadPark(){
+  // Fetch both modules on entering play, without touching the home page budget.
+  if(!document.querySelector('link[data-stories]')){
+    const preload=document.createElement('link');
+    preload.rel='modulepreload';
+    preload.href='stories.js?v=1';
+    preload.dataset.stories='true';
+    document.head.append(preload);
+  }
   const style=document.createElement('link');
   style.rel='stylesheet';
-  style.href='park.css?v=5';
+  style.href='park.css?v=6';
   const ready=new Promise((resolve,reject)=>{
     style.onload=resolve;
     style.onerror=reject;
     document.head.append(style);
   });
   try{
-    const [module]=await Promise.all([import('./park.js?media=5'),ready]);
+    const [module]=await Promise.all([import('./park.js?media=6'),ready]);
     return module;
   }catch(error){
     style.remove();

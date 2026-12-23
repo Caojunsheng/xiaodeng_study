@@ -181,3 +181,26 @@
 .hide .choices .bush.rabbit i::before{border-width:3px}
 .hide .choices .bush:after{font-size:18px}
 @media(max-height:650px){.lesson.playground:has(.storyStage) .stage{height:27svh}.lesson .phrase{margin:2px auto}}
+.storyStage :is(.page,.trace,.ladder,.bed){transform-origin:left bottom}
+.storyStage :is(.castle,.fill){transform-origin:center bottom}
+.storyStage .clock{transform-origin:bottom center}
+.storyStage .garment{transform:translate(-107px,0) scale(1.15)}
+.storyStage :is(.bite,.ring,.particle,.stream,.fill,.sand,.stopSign,.light,.arc,.castle,.knife){opacity:0}
+.storyStage.active :is(.bite,.fill,.sand,.stopSign,.arc,.castle,.knife){opacity:1}
+.storyStage .bin{transform-origin:right center}
+.storyStage:is([data-subject=helicopter],[data-subject=airplane],[data-subject=sailboat]){background:linear-gradient(#93d7ef,#fff0c7)}
+.storyStage:is([data-subject=helicopter],[data-subject=airplane],[data-subject=sailboat])::after{display:none}
+.storyStage .story .drive{filter:drop-shadow(0 4px 3px #27394c22)}
+.storyStage .story{overflow:hidden}
+.storyStage[data-subject=moon],.storyStage[data-subject=star]{background:#244369}
+.storyStage[data-subject=sunset]{background:linear-gradient(#fdad89,#fcdcab)}
+.storyStage .stopSign{transform-origin:center}
+.storyStage .cloth{transform-origin:center bottom}
+.storyStage[data-subject=moon].changed,.storyStage[data-subject=star].changed{background:linear-gradient(#162c54,#566693)}
+.storyStage[data-subject=sunset].changed{background:linear-gradient(#ed8675,#ffdf91)}
+.storyStage[data-subject=snow]::after{display:none}
+.storyStage[data-subject=snow]{background:linear-gradient(#80aed3,#c2e2f0)}
+.storyStage .story .page{transform-origin:left center}
+.storyStage:is([data-subject=book],[data-subject=notebook]) .page{transform:scaleX(-1)}
+#packs .actions{flex-wrap:wrap;gap:10px}
+#packs .actions b{font-size:15px}

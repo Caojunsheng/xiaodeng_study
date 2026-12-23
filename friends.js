@@ -233,6 +233,35 @@ function direct(stage,id){
     if(reduced()||!stage.animate){stage.style.boxShadow=run%2?'inset 0 0 0 4px #5dbe82':'none';return}
     for(const a of stage.getAnimations({subtree:true}))a.cancel();
     const sign=run%2?1:-1;
+    if(typeof alternate==='string'){
+      const pose=(part,x,y,a=0)=>move(part,[still,translate(x,y,a),translate(x,y,a),still],1450);
+      switch(alternate){
+        case 'yawn':rock('head',-12,1460,1);move('jaw',[still,'scale(1.5,2.3)',still],1440);break;
+        case 'shake':rock('animal',9,215,6,'bottom');rock('ear',-22,210,6);break;
+        case 'nibble':eat(-99,-54);rock('ear',13,480,3,'bottom');break;
+        case 'trunk':rock('trunk',-103,1550,1,'left top');break;
+        case 'roll':move('animal',[still,translate(-38,-10,-160),translate(-4,0,-360)],1550);break;
+        case 'crouch':move('animal',[still,'scaleY(.7)','scaleY(.7)',still],1550,1,'bottom');rock('tail',30,600,2);break;
+        case 'swing':rock('animal',22,730,2,'top');pose('arm',0,-65,155);break;
+        case 'chew':move('jaw',[still,translate(3,6),still],260,5);rock('neck',6,1200,1,'bottom');break;
+        case 'nod':rock('head',21,680,2);break;
+        case 'moo':rock('neck',-18,1400,1,'bottom');move('jaw',[still,translate(0,7),still],1250);break;
+        case 'step':walk(640,2);pose('animal',27,0);break;
+        case 'sniff':move('head',[still,translate(6,5,5),still],340,4);break;
+        case 'dive':pose('animal',24,63,50);rock('wing',32,430,3);break;
+        case 'scratch':rock('leg',42,440,3,'top');bits('#b58140',205,249,-63,-29);break;
+        case 'stretch':move('neck',[still,'scaleY(1.18)',still],1500,1,'bottom');break;
+        case 'tail':rock('tail',43,480,3,'top');break;
+        case 'wave':pose('reach',10,-59,-160);rock('head',9,730,2);break;
+        case 'listen':rock('ear',-25,490,3,'bottom');pose('head',0,-3,11);break;
+        case 'bury':pose('reach',4,24,-30);move('toy',[still,translate(-30,28),{opacity:0,transform:translate(-31,39)},still],1600);bits('#885137',271,250,35,-38);break;
+        case 'hide':move('animal',[still,'translateY(235px)','translateY(235px)',still],1530);break;
+        case 'jump':rock('leg',-28,470,2);bounce(52,69,1300);break;
+        case 'retract':move('stalk',[still,'scaleY(.12)','scaleY(.12)',still],1500,1,'bottom');break;
+        case 'waddle':move('animal',[still,translate(10,-5,9),translate(22,0,-9),translate(36,-5,9),still],1500);rock('wing',24,480,3);break;
+      }
+      return;
+    }
     if(alternate){
       if(id==='cat'){
         const stretch=(part,x,y,a)=>move(part,[still,translate(x,y,a),translate(x,y,a),still],2050);
@@ -342,31 +371,30 @@ export function mount(stage,item){
     caption.innerHTML=`<span><b lang="en">${text}</b><small lang="zh">${translation}</small></span>${icon('sound')}`;
     caption.onclick=()=>speak(true);
   }
-  let spoken=-1,alternate=false,ready=0;
-  const original=action.url,second=phrases[id+'2'];
+  let spoken=-1,step=0,ready=0;
+  const original=action.url,variants=[sentences[id],phrases[id+'2'],phrases[id+'3']].filter(Boolean);
   function speak(explicit=false){
     if(!explicit&&(spoken===audioGeneration||!data.auto))return;
     pronounce(item,false,explicit,null,{...action,started(){spoken=audioGeneration},finish(){
       spoken=-1;
-      if(!explicit&&action.url===original)action.finish();
+      if(!explicit&&(action.url===original||id==='cow'))action.finish();
     }});
     spoken=audioGeneration;
   }
   stage.onclick=()=>{
     // 每次轻触都重新起跳。快速连点只合并语音，不锁住动作。
-    if(second&&(spoken===audioGeneration||performance.now()<ready)){
+    if(spoken===audioGeneration||performance.now()<ready){
       if(!reduced())stage.querySelector('.z-head,.z-ear,.z-animal')?.animate([{opacity:1},{opacity:.9},{opacity:1}],{duration:160});
       return;
     }
-    if(second){
-      const [en,zh]=alternate?second:sentences[id];
-      action.text=en;action.url=alternate?'audio/actions/'+id+'2.mp3':original;
-      caption.querySelector('b').textContent=en;
-      caption.querySelector('small').textContent=zh;
-      ready=performance.now()+(reduced()?200:alternate&&id==='cat'?2050:1250);
-    }
-    act(alternate);
-    if(second)alternate=!alternate;
+    const [en,zh,motion]=variants[step];
+    action.text=en;
+    action.url=step?'audio/actions/'+id+(step+1)+'.mp3':original;
+    caption.querySelector('b').textContent=en;
+    caption.querySelector('small').textContent=zh;
+    ready=performance.now()+(reduced()?200:step===1&&id==='cat'?2050:1600);
+    act(motion||step===1);
+    step=(step+1)%variants.length;
     if(caption)caption.hidden=false;
     if(spoken!==audioGeneration)speak();
   };
@@ -399,3 +427,30 @@ const phrases={
   "大象扇耳朵。"
  ]
 };
+
+Object.assign(phrases,{
+  "cat3":["The cat yawns.", "小猫打哈欠。", "yawn"],
+  "dog3":["The dog shakes.", "小狗抖抖身子。", "shake"],
+  "rabbit3":["The rabbit nibbles.", "小兔小口啃食。", "nibble"],
+  "elephant3":["The elephant lifts its trunk.", "大象举起鼻子。", "trunk"],
+  "panda2":["The panda rolls over.", "熊猫翻了个身。", "roll"],
+  "lion2":["The lion yawns.", "狮子打哈欠。", "yawn"],
+  "tiger2":["The tiger crouches.", "老虎伏低身子。", "crouch"],
+  "monkey2":["The monkey swings.", "猴子荡来荡去。", "swing"],
+  "giraffe2":["The giraffe chews.", "长颈鹿嚼树叶。", "chew"],
+  "horse2":["The horse nods.", "小马点点头。", "nod"],
+  "cow2":["The cow moos.", "奶牛哞哞叫。", "moo"],
+  "sheep2":["The sheep takes a step.", "绵羊走了一步。", "step"],
+  "pig2":["The pig sniffs.", "小猪嗅了嗅。", "sniff"],
+  "duck2":["The duck dives.", "小鸭潜下水。", "dive"],
+  "chicken2":["The chicken scratches the ground.", "鸡在刨地。", "scratch"],
+  "goose2":["The goose stretches its neck.", "大鹅伸长脖子。", "stretch"],
+  "zebra2":["The zebra swishes its tail.", "斑马甩尾巴。", "tail"],
+  "bear2":["The bear waves.", "小熊挥挥手。", "wave"],
+  "fox2":["The fox listens.", "狐狸竖耳听。", "listen"],
+  "squirrel2":["The squirrel buries a nut.", "松鼠埋坚果。", "bury"],
+  "mouse2":["The mouse hides.", "小老鼠躲起来了。", "hide"],
+  "frog2":["The frog jumps.", "青蛙跳起来了。", "jump"],
+  "snail2":["The snail pulls in its feelers.", "蜗牛缩回触角。", "retract"],
+  "penguin2":["The penguin waddles.", "企鹅摇摇摆摆地走。", "waddle"]
+});
