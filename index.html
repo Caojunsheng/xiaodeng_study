@@ -1274,6 +1274,7 @@ function changeTeacher(event){
   catch{voiceStatus('当前设置仅在本次打开时有效。')}
 }
 function stopSound(){
+  park?.silence();
   audioGeneration++;
   clearTimeout(startTimer);
   if(utterance){utterance=null;synth.cancel()}
@@ -1283,16 +1284,29 @@ function stopSound(){
   player.pause();
   document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
 }
+// A tap during the opening word can start motion immediately without clipping the word.
+let opening=null;
 function pronounce(i,question=false,explicit=false,demo=null,action=null){
+  if(action&&!explicit&&opening?.item===i&&opening.gen===audioGeneration){
+    opening.after=()=>{pronounce(i,false,false,null,action);action.started?.()};
+    return;
+  }
   stopSound();
   if(!data.auto&&!explicit)return;
   const gen=audioGeneration,lang=i.car?'zh':'en',v=selectedVoice(lang);
+  const intro=!action&&!question&&!explicit&&!demo;
+  opening=intro?{item:i,gen}:null;
   const button=demo||(dialog.open?dialog:root).querySelector('.listen');
   button?.classList.add('playing');
   const done=()=>{
     if(gen!==audioGeneration)return;
     button?.classList.remove('playing');
     action?.finish();
+    if(intro){
+      const next=opening?.after;
+      opening=null;
+      next?.();
+    }
   };
   const fallback=()=>{
     if(gen!==audioGeneration)return;
@@ -1410,7 +1424,7 @@ function home(){
   <div class="paths">
     <button data-round="-1">${icon('play')}${n?'继续学习':'开始学习'}<small>每轮 3 个词</small></button>
     <button data-play="park">${icon('sprout')}游戏乐园<small>捉迷藏 · 喂动物</small></button>
-    <button data-play="book">${icon('heart')}贴纸书<small>已收集 ${data.stars.filter(id=>!all.get(id).car).length} 张</small></button>
+    <button data-play="scene" data-id="excavator">${icon('play')}玩挖掘机<small>挖土 · 抬臂 · 倒土</small></button>
   </div>
   <button class="garage-link" data-to="cars">
     ${svg('new-car','toycar')}
@@ -1712,8 +1726,16 @@ function choose(btn,j){
   const replay=$('[data-action="question"]');
   replay.innerHTML=icon('sound')+'再听'+(i.car?'车名':'单词');
   $('#advance').hidden=false;
-  popSticker();
-  playPraise(false,i);
+  const reward=()=>{popSticker();playPraise(false,i)};
+  if(s.game){
+    const gen=audioGeneration;
+    const wait=()=>{
+      if(gen!==audioGeneration||session!==s||document.hidden)return;
+      if(playing||utterance||!player.paused){stickerTimer=setTimeout(wait,100);return}
+      reward();
+    };
+    stickerTimer=setTimeout(wait,680);
+  }else reward();
   planAdvance(s);
 }
 function highFive(btn){
@@ -1733,6 +1755,7 @@ function finish(){
     <p>练习了 ${questions.length} 个${car?'车标':'单词'}</p>
     <div class="activity"><h2>${icon('heart')}亲子小任务</h2>${activity(i)}</div>
     <div class="actions"><button class="secondary" data-to="${car?'cars':'home'}">${car?'回汽车馆':'回到乐园'}</button>
+    ${game?.mode==='hide'?'<button data-play="more-hide" class="secondary">换难度</button>':''}
     ${game?'<button class="primary" data-play="'+game.mode+'">再玩一轮</button>':isReview?'<button class="primary" data-to="review">回到复习</button>':'<button class="primary" data-round="'+session.group+'">再来一轮'+icon('right')+'</button>'}</div></div></section>`,'finish');
   encourage('来，和我击个掌吧！');
 }
@@ -1842,7 +1865,7 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=5').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=6').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
@@ -1891,14 +1914,14 @@ let park,parkLoad;
 async function loadPark(){
   const style=document.createElement('link');
   style.rel='stylesheet';
-  style.href='park.css?v=4';
+  style.href='park.css?v=5';
   const ready=new Promise((resolve,reject)=>{
     style.onload=resolve;
     style.onerror=reject;
     document.head.append(style);
   });
   try{
-    const [module]=await Promise.all([import('./park.js?media=4'),ready]);
+    const [module]=await Promise.all([import('./park.js?media=5'),ready]);
     return module;
   }catch(error){
     style.remove();

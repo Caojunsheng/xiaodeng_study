@@ -97,7 +97,7 @@ def exercise(page, url):
             click(f'[data-choice="{target}"]')
             assert page.evaluate("id=>data.stars.includes(id)", target) == (mode != "cars")
             assert page.evaluate("id=>stat(all.get(id)).total", target) == before + int(not game)
-            assert "登登，你真棒" in page.inner_text("#cheer")
+            page.wait_for_selector("#cheer:visible")
             if n == 0:
                 page.wait_for_function("!praisePlayer.paused && praisePlayer.currentTime>0")
                 click('[data-action="question"]')
@@ -121,6 +121,7 @@ def exercise(page, url):
     click(".z-label")
     click("[data-friend]")
     home()
+    play("park")
     play("book")
     click('nav [data-to="cars"]')
     assert page.locator("[data-brand]").count() == 100

@@ -27,3 +27,5 @@
 - water_drops.mp3 [1-50623-A.ogg]: clip derived from water_splash_10shots.wav (http://www.freesound.org/people/vibe_crc/sounds/50623/) by vibe_crc [CC0]
 
 以下五段为本项目合成的卡通拟音，仅供互动场景使用，不是真实动物录音。quack（鸭子）、trumpet（大象）、chatter（猴子）、crunch（咀嚼）、roar（大猫低吼）。
+
+- sand.mp3、lift.mp3 为本项目用 FFmpeg 合成的沙土和机械臂拟音，仅用于挖掘机互动，不作为实景录音或听音辨识素材。

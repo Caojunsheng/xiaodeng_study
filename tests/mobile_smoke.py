@@ -19,7 +19,7 @@ with local_server() as url, sync_playwright() as pw:
     assert ev('first===playing')
     p.wait_for_function('first!==playing')
     p.tap('.z-land')
-    p.wait_for_function('playing && first.buffer===playing.buffer')
+    p.wait_for_function("async()=>playing?.buffer===await audioBuffer('audio/actions/cat2.mp3')")
     p.wait_for_function("async()=>!!await caches.match('audio/actions/cat.mp3?v=2')")
     p.wait_for_function("async()=>!!await caches.match('images/cards/cat.webp')")
     p.reload()

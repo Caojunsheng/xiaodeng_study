@@ -118,3 +118,66 @@
 .active[data-subject=umbrella] .object{transform-origin:bottom;animation:unfold .65s}
 @keyframes unfold{from{transform:scaleX(.15)}}
 @media(max-width:370px){.park-bar{font-size:16px}.park-bar button{padding:0 11px}.playground .actions button{padding:0 12px}}
+.storyStage .main-toy{width:100%;height:100%;bottom:0;z-index:1}
+.storyStage .main-toy>svg{max-width:100%}
+.storyStage .spray,.storyStage .grass,.storyStage[data-subject=excavator]:after{display:none}
+.storyStage[data-subject=excavator]{background:linear-gradient(#a7dbed,#fff4cb 72%,#e9bd82 72%)}
+.storyStage .story *{transform-box:fill-box;transform-origin:center}
+.storyStage #boom,.storyStage #stick,.storyStage #scoop{transform-box:view-box}
+#boom{transform-origin:129px 121px;transform:rotate(-11deg)}
+#stick{transform-origin:215px 40px;transform:rotate(-7deg)}
+#scoop{transform-origin:251px 131px;transform:rotate(-40deg)}
+.earth,.load,.light,.pour,.spout,.brake{opacity:0}
+[data-subject=banana] .story .part{transform-origin:right center}
+[data-subject=umbrella] .story .part{transform:scaleX(.08)}
+[data-subject=milk] .story .part,[data-subject=flower] .story .part{transform-origin:center bottom;transform:scaleY(0)}
+[data-subject=flower] .story .part{transform:scale(.18)}
+[data-subject=boots] .story text{transform:translateY(48px)}
+.phrase{display:block;background:#e3f5ea;padding:5px 12px;margin:5px auto;border-radius:17px;min-height:48px;color:#175546;font-size:16px}
+.phrase:has(b){width:min(100%,400px)}
+.playground:has(.storyStage) .actions{justify-content:center}
+.hide .quiz .choices{grid-template-columns:1fr 1fr;max-width:min(470px,51svh)}
+.hide .choices button:not(.reveal) svg{visibility:visible;width:73%;border-radius:50%}
+.hide .choices .bush{background:radial-gradient(ellipse at 50% 100%,#77b34e 30%,#408d43 68%,transparent 69%);top:16%;animation:cover 1.7s both}
+.hide .choices .bush:after{content:'🌿 🌼 🌿';font-size:clamp(12px,4vw,21px);margin-top:32%}
+.bush i,.bush i:before{position:absolute;content:'';top:-11%;width:14%;height:45%;border-radius:60%;background:#ffb7ab;border:5px solid #fffaf1;transform:rotate(-12deg)}
+.bush i{left:34%}.bush i:before{left:155%;width:100%;height:100%;transform:rotate(23deg)}
+.cat.bush i{background:repeating-linear-gradient(#ffb457 0 10px,#b75b24 10px 16px);border:0;transform:rotate(35deg);left:62%;border-radius:80% 15%}
+.cat.bush i:before{display:none}
+.dog.bush i,.dog.bush i:before{background:#a06132;border:0;width:26%;height:29%;top:0}
+.dog.bush i:before{height:100%;width:100%;left:132%}
+.hide .choices .peek i{animation:pop .55s 2}
+.hide .choices .more .bush{margin-top:46%}
+.hide .choices .winner svg.shot,.sound .winner .shot{animation:hello .65s}
+@keyframes cover{0%,55%{transform:translateY(130%)}100%{transform:none}}
+@keyframes hello{40%{transform:translateY(-12%) rotate(-7deg)}80%{transform:translateY(3%)}}
+.feed .hungry.yum{animation:hello .45s .56s 2}
+.bubble .basket.yum{animation:catchDrop .45s .5s}
+@keyframes catchDrop{45%{transform:translateY(9px)}}
+.road .trail i{transition:left .75s}
+.hide .choices button{background:url(images/meadow.webp) center/cover}
+.hide .choices .bush{background:radial-gradient(ellipse at 50% 100%,#77b34e 30%,#408d43 76%,transparent 77%)}
+.hide .choices button:not(.reveal) svg{animation:tuck 1.7s forwards}
+@keyframes tuck{0%,58%{transform:none}100%{transform:translateY(45%)}}
+.hide .choices .more:not(.reveal) svg{animation:none}
+#boom{transform:rotate(-14deg)}
+#stick{transform:rotate(9deg)}
+#scoop{transform:rotate(0)}
+.hide.trio .quiz .choices{grid-template-columns:repeat(3,1fr);max-width:65svh}
+.storyStage .sunny,.storyStage .flutter{font-size:25px}
+.storyStage[data-subject=car],.storyStage[data-subject=bus]{background:linear-gradient(#a6dcef,#fff7db 59%,#9db952 60%,#768e40 70%,#656d77 70%)}
+.storyStage:is([data-subject=car],[data-subject=bus]):after{display:none}
+.playground:has(.storyStage) .actions .primary{width:min(210px,65%)}
+.storyStage:is(.zone1,.zone8,.zone4,.zone7){background:url(images/meadow.webp) center/cover}
+.storyStage:is(.zone1,.zone8,.zone4,.zone7) :is(.hills,.grass){display:none}
+.storyStage .story text{filter:drop-shadow(0 3px 3px #51411c33)}
+.storyStage .main-toy{touch-action:manipulation}
+.storyStage[data-subject=rain] .main-toy{z-index:0}
+.storyStage[data-subject=rain]::after{pointer-events:none;z-index:1}
+.hide .choices .reveal .bush{display:none}
+.hide .choices .bush.dog i{left:22%;border-radius:70% 25% 60% 40%;background:#995734}
+.hide .choices .bush.dog::before{content:'';position:absolute;top:0;left:46%;width:10%;height:8%;border-radius:50%;background:#493222}
+.hide .choices .bush.rabbit i{border-width:3px}
+.hide .choices .bush.rabbit i::before{border-width:3px}
+.hide .choices .bush:after{font-size:18px}
+@media(max-height:650px){.lesson.playground:has(.storyStage) .stage{height:27svh}.lesson .phrase{margin:2px auto}}
