@@ -40,7 +40,7 @@
 .swimmer{aspect-ratio:1;background:none;box-shadow:none;border:none}
 .swimmer svg{animation:glide 6s ease-in-out infinite;border:3px solid white}
 .swimmer:nth-child(3n) svg{animation-delay:-3s}
-.swimmer.splash svg{animation:pop .6s}
+.swimmer.splash{animation:pop .6s}
 @keyframes glide{0%,100%{transform:translate(-16%,8%)}50%{transform:translate(16%,-6%)}}
 .stage{height:clamp(220px,37svh,390px);display:grid;place-items:center}
 .stage:after{content:'';position:absolute;bottom:-14%;width:130%;height:41%;background:#ffffff37;transform:rotate(-5deg);border-radius:50%;z-index:-1}

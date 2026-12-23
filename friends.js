@@ -330,19 +330,22 @@ export function mount(stage,item){
   };
   if(caption){
     caption.innerHTML=`<span><b lang="en">${text}</b><small lang="zh">${translation}</small></span>${icon('sound')}`;
-    caption.onclick=()=>pronounce(item,false,true,null,{...action,finish(){}});
+    caption.onclick=()=>speak(true);
   }
-  let lastTap=-Infinity,spoken=-1;
+  let spoken=-1;
+  function speak(explicit=false){
+    if(!explicit&&(spoken===audioGeneration||!data.auto))return;
+    pronounce(item,false,explicit,null,{...action,finish(){
+      spoken=-1;
+      if(!explicit)action.finish();
+    }});
+    spoken=audioGeneration;
+  }
   stage.onclick=()=>{
     // 每次轻触都重新起跳。快速连点只合并语音，不锁住动作。
     act();
     if(caption)caption.hidden=false;
-    const now=performance.now();
-    const repeat=spoken===audioGeneration&&now-lastTap<450;
-    lastTap=now;
-    if(!data.auto||repeat)return;
-    pronounce(item,false,false,null,action);
-    spoken=audioGeneration;
+    speak();
   };
   if(controls){
     controls.firstChild.onclick=stage.onclick;

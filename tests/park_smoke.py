@@ -33,7 +33,7 @@ def exercise(page, url):
     page.on("request", lambda r: requests.append(r.url))
     page.set_default_timeout(8000)
     page.goto(url)
-    assert not any("/audio/" in path or "/friends." in path or "/park." in path for path in requests)
+    assert not any(("/audio/" in path and not path.endswith("/clips/cat.mp3")) or "/friends." in path or "/park." in path for path in requests)
     assert page.evaluate("all.size===342 && [...all.keys()].every(id=>pictures[id]||swatches[id])")
 
     def click(selector):

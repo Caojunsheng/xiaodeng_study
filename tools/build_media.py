@@ -30,3 +30,10 @@ for source in audio.glob('*.json'):
     for prefix, uri in [('', word), ('find-', question)]:
         assert uri.startswith('data:audio/mpeg;base64,')
         (clips / f'{prefix}{source.stem}.mp3').write_bytes(base64.b64decode(uri.split(',')[1], validate=True))
+
+# Smaller sheets preserve the grid and SVG crop coordinates in the word list.
+thumbs = images / 'thumbs'
+thumbs.mkdir(exist_ok=True)
+for sheet in images.glob('words-*.webp'):
+    subprocess.run(['convert', str(sheet), '-resize', '50%', '-quality', '75',
+                    str(thumbs / sheet.name)], check=True)

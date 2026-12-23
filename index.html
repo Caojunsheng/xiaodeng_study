@@ -508,7 +508,60 @@ body.still *,body.still *:before,body.still *:after{animation:none!important;tra
 .zoo .actions .primary{flex:1;max-width:220px}
 .zoo [data-friend]{touch-action:manipulation}
 .zoo .z-land,.zoo .z-label{touch-action:manipulation}
-@media(max-height:740px){.z-land{max-width:max(234px,44svh)}.z-label .shot{width:56px;height:56px}.z-label{margin:9px auto}.zoo .actions{margin-top:10px}}
+@media(max-height:820px){.z-land{max-width:max(234px,44svh)}.z-label .shot{width:56px;height:56px}.z-label{margin:9px auto}.zoo .actions{margin-top:10px}}
+/* 短屏保留触摸面积，优先压缩装饰、间距和大图。 */
+@media(max-height:820px){
+ body:has(#app>.lesson,#app>.zoo) .bar{height:52px}
+ .lesson .trail b{font-size:23px}
+ #app:has(>.lesson,>.zoo){padding-top:6px}
+ .lesson :is(.progress,.park-bar){margin-bottom:6px}
+ .lesson .actions{margin-top:7px}
+ .lesson :is(.primary,.secondary,.listen,.explore),.quiz #advance{min-height:46px}
+ .lesson .flash{padding:7px}
+ .lesson .show-word>svg{width:29svh;height:29svh}
+ .lesson .flash h1,.lesson .quiz h1{font-size:clamp(21px,4svh,30px);margin:3px auto}
+ .lesson .flash p,.lesson .quiz .listen{margin:3px auto}
+ .lesson .quiz p{font-size:16px}
+ .lesson .choices{margin:6px auto;max-width:48svh}
+ .lesson.game:not(.road) .choices{max-width:65svh}
+ .lesson .trail{margin-top:3px}
+ .lesson.road .trail{margin-top:32px}
+ .lesson #feedback{margin:4px auto;font-size:16px}
+ .lesson :is(.hungry,.basket){font-size:7svh;margin:0 auto}
+ .lesson .stage{height:clamp(144px,calc(100svh - 454px),280px)}
+ .lesson .caption{margin-top:4px;font-size:19px}
+ .lesson .caption .shot{width:46px;height:46px}
+ .lesson .themes{margin:4px auto}
+ .lesson .picker{padding:3px}
+ .lesson .pick svg{width:37px;height:37px}
+ .zoo:has(.z-buttons) .z-land{max-width:clamp(154px,calc(100svh - 420px),340px)}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .hero{min-height:150px}.hero .welcome{padding-block:6px}.hero .welcome p{display:none}
+ .hero .start{margin-top:5px}
+ .lesson .quiz .listen,.lesson .quiz #advance{min-height:44px;margin-block:0}
+ .lesson .quiz #feedback{margin:0}
+ .lesson .quiz .trail{margin-bottom:0}
+ .lesson.playground .actions{margin:0;gap:4px}
+ .lesson.playground .actions button{padding-inline:9px}
+ body:has(#app>.lesson,#app>.zoo) header{display:none}
+ #app:is(:has(>.lesson),:has(>.zoo)){padding-bottom:4px}
+ .lesson .quiz,.lesson .flash,.lesson.playground,.zoo{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3px 10px}
+ .lesson .flash{max-width:680px}
+ .lesson .flash .show-word{grid-row:1/4}
+ .lesson .show-word>svg{width:52svh;height:52svh}
+ .lesson .quiz .choices{grid-row:1/9;width:100%;max-width:100%;margin:0}
+ .lesson .quiz .choices button{min-height:0}
+ .lesson .quiz .choices svg.shot{max-height:45svh}
+ .lesson.game:not(.road) .choices{max-width:100%}
+ .lesson .quiz>*:not(.choices){grid-column:2;justify-self:center}
+ .lesson .park-bar,.zoo .z-bar{grid-column:1/-1;margin:0}
+ .lesson .stage,.zoo .z-land,.zoo:has(.z-buttons) .z-land{grid-row:2/7;max-width:100%;height:68svh;aspect-ratio:auto}
+ .lesson.playground,.zoo{grid-template-columns:1fr minmax(0,1fr)}
+ .lesson .picker{max-width:100%}
+ .zoo .z-label,.zoo .actions{margin:0 auto}
+ .zoo .z-label .shot{width:42px;height:42px}
+}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1064,7 +1117,7 @@ const observer = window.IntersectionObserver && new IntersectionObserver(entries
     target.setAttribute('href',target.dataset.src);
     observer.unobserve(target);
   }
-},{rootMargin:'350px 0px'});
+},{rootMargin:'110px 0px'});
 const swatches={'red': '#ed393d', 'yellow': '#ffdd18', 'blue': '#287be9', 'green': '#26b561', 'purple': '#9855d7', 'pink': '#ff91bd', 'black': '#17191e', 'white': '#ffffff', 'brown': '#955c32', 'color-orange': '#ff8200', 'color-gray': '#83868b', 'color-sky-blue': '#77caff'};
 function svg(id,cls='',cover=false,lazy=false,single=false){
   const entry=(cover || id==='new-car')?covers[id]:pictures[id];
@@ -1073,7 +1126,8 @@ function svg(id,cls='',cover=false,lazy=false,single=false){
   if(!cover&&(!lazy||single||id.startsWith('cn-'))&&pictures[id]){
     return `<svg aria-hidden="true" class="${cls} shot" viewBox="0 0 224 224"><image width="224" height="224" ${lazy&&observer?'data-src':'href'}="${cardURL(id)}"/></svg>`;
   }
-  const [file,x,y,w,h,size=288]=entry;
+  let [file,x,y,w,h,size=288]=entry;
+  if(lazy&&file.startsWith('words-'))file='thumbs/'+file;
   const attr=lazy && observer?'data-src':'href';
   const hero=id==='new-hero';
   return `<svg aria-hidden="true" class="${cls}${hero?'':' shot'}" viewBox="0 0 ${size} ${size}" preserveAspectRatio="xMidYMid ${hero?'slice':'meet'}" overflow="hidden">
@@ -1090,16 +1144,35 @@ function remember(cache,key,value,limit){
   if(cache.size>=limit)cache.delete(cache.keys().next().value);
   cache.set(key,value);
 }
+const catClip=clipURL(all.get('cat'),false);
+let pendingCat;
+async function fetchClip(url,priority){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  try{
+    const response=await fetch(url,{priority,signal:controller.signal});
+    if(!response.ok)throw Error('audio');
+    return await response.arrayBuffer();
+  }finally{clearTimeout(timer)}
+}
+// 等首页加载完再预取第一声，不提前创建手机音频上下文。
+window.addEventListener('load',()=>{
+  if(navigator.connection?.saveData||location.protocol==='file:')return;
+  if(data.auto&&view==='home'&&!document.hidden&&!selectedVoice('en')&&!buffers.has(catClip)){
+    pendingCat=fetchClip(catClip,'low');
+    pendingCat.catch(()=>{pendingCat=null});
+  }
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./media-worker.js').catch(()=>{});
+});
 function audioBuffer(url,priority='high'){
   if(buffers.has(url))return buffers.get(url);
-  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000);
-  const task=fetch(url,{signal:abort.signal,priority})
-    .then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()})
+  const task=(url===catClip&&pendingCat?pendingCat:fetchClip(url,priority))
     .then(bytes=>context.decodeAudioData(bytes))
     .catch(error=>{
       if(buffers.get(url)===task)buffers.delete(url);
       throw error;
-    }).finally(()=>clearTimeout(timer));
+    });
+  if(url===catClip)pendingCat=null;
   remember(buffers,url,task,14);
   return task;
 }
@@ -1117,7 +1190,7 @@ function warmNext(items,item,question=false,effect=''){
       remember(thumbnails,id,img,16);
     }
     if(!data.auto||!context)return;
-    if(effect?data.quiet:selectedVoice(item.car?'zh':'en'))return;
+    if(!effect&&selectedVoice(item.car?'zh':'en'))return;
     audioBuffer(effect||clipURL(item,question),'low').catch(()=>{});
   },250);
 }
@@ -1769,7 +1842,7 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=4').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=5').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
@@ -1818,14 +1891,14 @@ let park,parkLoad;
 async function loadPark(){
   const style=document.createElement('link');
   style.rel='stylesheet';
-  style.href='park.css?v=3';
+  style.href='park.css?v=4';
   const ready=new Promise((resolve,reject)=>{
     style.onload=resolve;
     style.onerror=reject;
     document.head.append(style);
   });
   try{
-    const [module]=await Promise.all([import('./park.js?media=3'),ready]);
+    const [module]=await Promise.all([import('./park.js?media=4'),ready]);
     return module;
   }catch(error){
     style.remove();
