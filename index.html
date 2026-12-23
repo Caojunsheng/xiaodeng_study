@@ -478,9 +478,9 @@ body.still *,body.still *:before,body.still *:after{animation:none!important;tra
 .brand-hall h2{font-size:clamp(18px,4vw,23px)}
 .brand-hall small{color:#536982}
 .zoo{max-width:652px;text-align:center;margin:auto}
-.z-bar{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:12px}
-.z-bar .return{min-height:44px;padding:0 12px}
-.z-land{position:relative;width:100%;isolation:isolate;overflow:hidden;background:#d2efe4;border-radius:28px;aspect-ratio:4/3;max-height:45svh;min-height:175px;display:grid;place-items:center}
+.z-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;margin-bottom:12px}
+.z-bar .return{justify-self:start;min-height:44px;padding:0 12px}
+.z-land{position:relative;width:100%;isolation:isolate;overflow:hidden;background:#d2efe4;border-radius:28px;aspect-ratio:4/3;max-width:max(234px,60svh);margin-inline:auto;display:grid;place-items:center}
 .z-land>.shot{width:48%;max-height:90%}
 .z-land>svg.world{position:absolute;inset:0;width:100%;height:100%}
 .z-label{display:flex;justify-content:center;gap:15px;margin:14px auto 10px;font-size:clamp(24px,6vw,34px);line-height:1.24}
@@ -490,11 +490,12 @@ body.still *,body.still *:before,body.still *:after{animation:none!important;tra
 .z-buttons{display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap}
 .z-buttons button{padding:0 16px;min-height:46px;background:#ffedc6;color:#774310;border-radius:22px}
 .z-buttons button+button{color:#116946;background:#def3e4}
-.zoo .actions{margin:16px auto 3px;gap:9px}
+.zoo .actions{display:flex;justify-content:center;margin:16px auto 3px;gap:9px}
 .zoo .actions button{padding:0 16px;min-height:52px;gap:4px;font-size:17px;white-space:nowrap;min-width:0}
 .zoo .actions .primary{flex:1;max-width:220px}
-.zoo .z-buttons:empty{min-height:46px}
-@media(max-height:690px){.z-land{max-height:35svh}.z-label .shot{width:56px;height:56px}.z-label{margin:9px auto}.zoo .actions{margin-top:10px}}
+.zoo [data-friend]{touch-action:manipulation}
+.zoo .z-land,.zoo .z-label{touch-action:manipulation}
+@media(max-height:690px){.z-land{max-width:max(234px,47svh)}.z-label .shot{width:56px;height:56px}.z-label{margin:9px auto}.zoo .actions{margin-top:10px}}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1311,7 +1312,7 @@ function home(){
     <div class="scenery">${svg('new-hero','',true)}</div><div class="welcome">
       <button class="tag" style="min-height:38px" data-play="sound">${icon('sound')} 听声猜动物</button>
       <h1>谁在<em>叫呀？</em></h1>
-      <p>跟小橘去草地找朋友</p>
+      <p>摸摸小动物，听听它的英文名</p>
       <button class="primary start" data-play="garden">${icon('play')}去找小猫</button>
     </div>
     <button class="kitten" data-play="meow" aria-label="听小橘叫"><span><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><path fill="#f8a52c" stroke="#844622" stroke-width="2" d="M20 21Q-2 -8 4 14Q5 23 12 22Q1 35 14 33L20 23Q31 42 33 29L29 22Q39 18 36 6Q29 4 20 21Z"/><path d="M19 27L20 19L15 10M20 19L27 11" stroke="#522e12" stroke-width="2" fill="none"/></svg></span><b>♫</b></button>
@@ -1751,7 +1752,7 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=1').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=2').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
@@ -1760,14 +1761,13 @@ function animalPage(i,learning=false){
   const controls=learning?
     (s.index?'<button class="secondary" data-action="prev">上一个</button>':'')+
     `<button class="primary" data-action="next">${next?'下一个':'听音找图'}${icon('right')}</button>`:
-    `<button class="secondary" data-friend="${next.id}">${icon('repeat')}换一个</button>
-     <button class="primary" data-play="road" data-id="${i.id}">找朋友${icon('right')}</button>`;
+    `<button class="primary" data-friend="${next.id}">${icon('repeat')}换一个</button>`;
   const bar=learning?progress(s.isReview?'复习单词':'动物朋友',s.index):
-    `<div class="z-bar"><button class="return" data-to="home">${icon('back')}乐园</button><b>动物朋友</b><button class="return" data-play="park">游戏</button></div>`;
+    `<div class="z-bar"><button class="return" data-to="home">${icon('back')}乐园</button><b>动物朋友</b></div>`;
   render(`<section class="zoo">${bar}
     <button class="z-land" data-subject="${i.id}" aria-label="和${i.zh}玩">${svg(i.id)}</button>
     <button class="z-label" data-say="${i.id}">${svg(i.id)}<span lang="en">${i.en}<small lang="zh">${i.zh} · 听单词</small></span>${icon('sound')}</button>
-    <div class="z-buttons"></div><div class="actions">${controls}</div></section>`,learning?'lesson':'park');
+    ${learning?'<div class="z-buttons"></div>':''}<div class="actions">${controls}</div></section>`,learning?'lesson':'park');
   pronounce(i);
   if(!learning)touchWord(i);
   const stage=$('.z-land');
@@ -1785,13 +1785,13 @@ function animalPage(i,learning=false){
     const load=()=>getFriends().then(m=>{
       if(!stage.isConnected)return;
       mount(m);
-      if(tapped)stage.click();
+      if(tapped===audioGeneration)stage.click();
     }).catch(()=>{
       if(!stage.isConnected)return;
       stage.textContent='点我重新加载动画';
       stage.onclick=load;
     });
-    stage.onclick=()=>{tapped=true};
+    stage.onclick=()=>{tapped=audioGeneration};
     load();
   }
 }

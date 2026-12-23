@@ -207,7 +207,7 @@ function direct(stage,id){
   const rock=(part,angle,ms=420,times=2,origin='center')=>
     move(part,[still,translate(0,0,angle),still],ms,times,origin);
   const bounce=(x,y,ms=850)=>move('animal',[still,translate(-5,7,-4),translate(x*.4,-y*.85,1),translate(x*.7,-y,4),translate(x,-3,6),translate(x,4,0),still],ms);
-  const eat=(x,y)=>{move('toy',[still,translate(x,y,-22),translate(x+3,y+5,-10),'scale(.05)',still],1300);
+  const eat=(x,y)=>{move('toy',[still,translate(x,y,-22),translate(x+3,y+5,-10),translate(x,y)+' scale(.05)',still],1300);
     rock('head',10,550);move('jaw',[still,'translateY(4px)',still],220,4)};
   const walk=(ms=320,count=4)=>{
     rock('near',29,ms,count,'top');rock('far',-32,ms,count,'top');
@@ -247,12 +247,12 @@ function direct(stage,id){
     switch(id){
       case 'cat':case 'dog':
         rock('reach',-64,460,1,'top');rock('tail',-26,id==='dog'?190:360,4,'bottom');
-        move('toy',[still,translate(-34,-13,-30),translate(27,-75,90),translate(57,-38,150),translate(52,3,195),translate(28,-16,155),still],1170);
+        move('toy',[still,translate(-34,-13,-30),translate(27,-75,90),translate(46,-38,150),translate(40,3,195),translate(28,-16,155),still],1170);
         move('head',[still,translate(-4,-3,-6),translate(6,-8,14),still],1080);
         if(id==='dog')bounce(23,24);
         break;
       case 'rabbit':bounce(26*sign,16,720);rock('ear',17,450);bits('#fff',200,248,35,-90,5);break;
-      case 'panda':rock('reach',-49,650,2,'top');eat(-93,-68);break;
+      case 'panda':rock('reach',-49,650,2,'top');eat(-82,-53);break;
       case 'lion':move('jaw',['scale(1)','scale(2.2,2.6)','scale(2,2)','scale(1)'],1050);
         rock('mane',8,220,4);move('head',[still,translate(0,-12),still],1100);bits('#fff9b6',198,163,96,-95);break;
       case 'tiger':case 'fox':
@@ -264,7 +264,7 @@ function direct(stage,id){
       case 'elephant':
         rock('trunk',-22,1000,1,'top');bits('#47b3ff',315,162,48,-167,20);bits('#dbfaff',311,162,40,-151);
         rock('ear',-14,530);break;
-      case 'giraffe':rock('neck',18,1250,1,'bottom');move('toy',[still,translate(-25,34,-40),still],1210);rock('jaw',9,260,4);break;
+      case 'giraffe':rock('neck',18,1250,1,'bottom');move('toy',[still,translate(-40,56,-40),still],1210);rock('jaw',9,260,4);break;
       case 'cow':rock('neck',64,1480,1,'bottom');rock('jaw',10,320,4);move('toy',[still,translate(-18,-29,25),still],1490);break;
       case 'horse':walk();bits('#ffedba',125,256,-56,-89);break;
       case 'zebra':walk(235,6);move('arrival',[still,translate(31,0),translate(-25,0),still],1410);break;
@@ -300,15 +300,34 @@ export function mount(stage,item){
   const controls=stage.parentElement.querySelector('.z-buttons');
   const url=sound?'audio/nature/'+sound+'.mp3':'';
   const soundLabel=['dog','cat','frog','cow','pig','sheep','hen'].includes(sound)?'听叫声':'听音效';
-  controls.innerHTML=`<button>${icon('play')}${label}</button>${url?`<button>${icon('sound')}${soundLabel}</button>`:''}`;
+  if(controls)controls.innerHTML=`<button>${icon('play')}${label}</button>${url?`<button>${icon('sound')}${soundLabel}</button>`:''}`;
   const act=direct(stage,id);
+  let active=-1;
   function interact(explicit=false){
+    // 连点时保留完整动作和发音，切换或手动点读会使旧回调失效。
+    if(!explicit&&active===audioGeneration){
+      const moving=stage.getAnimations?.({subtree:true}).some(a=>a.effect.getTiming().iterations!==Infinity);
+      if(moving)return;
+      // 音效比动作长时允许再玩，避免打断正在读的单词。
+      if(playing||utterance||!player.paused){act();return}
+    }
     act();
     if(url&&(explicit||(data.auto&&!data.quiet))){
-      stopSound();playClip(url,1,audioGeneration,()=>{},()=>tell('请点一下再试试'),.78);
+      stopSound();
+      const gen=audioGeneration;
+      const read=()=>{
+        if(gen!==audioGeneration||!stage.isConnected||document.hidden||!data.auto)return;
+        pronounce(item);
+        active=audioGeneration;
+      };
+      playClip(url,1,gen,explicit?()=>{}:read,explicit?()=>tell('请点一下再试试'):read,.78);
     }else if(data.auto)pronounce(item);
+    active=audioGeneration;
   }
-  stage.onclick=controls.firstChild.onclick=()=>interact();
-  if(url)controls.lastChild.onclick=()=>interact(true);
+  stage.onclick=()=>interact();
+  if(controls){
+    controls.firstChild.onclick=stage.onclick;
+    if(url)controls.lastChild.onclick=()=>interact(true);
+  }
   return url;
 }
