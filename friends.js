@@ -278,30 +278,30 @@ function direct(stage,id){
   };
 }
 const sentences={
-  cat:"The cat bats the yarn.",
-  dog:"The dog plays ball.",
-  rabbit:"The rabbit hops.",
-  panda:"The panda eats bamboo.",
-  lion:"The lion roars.",
-  tiger:"The tiger pounces.",
-  monkey:"The monkey eats a banana.",
-  elephant:"The elephant sprays water.",
-  giraffe:"The giraffe reaches for leaves.",
-  horse:"The horse trots.",
-  cow:"The cow eats grass.",
-  sheep:"The sheep shakes.",
-  pig:"The pig nudges an apple.",
-  duck:"The duck swims.",
-  chicken:"The chicken pecks.",
-  goose:"The goose flaps its wings.",
-  zebra:"The zebra runs.",
-  bear:"The bear eats honey.",
-  fox:"The fox wags its tail.",
-  squirrel:"The squirrel eats a nut.",
-  mouse:"The mouse sniffs the cheese.",
-  frog:"The frog catches a bug.",
-  snail:"The snail stretches.",
-  penguin:"The penguin slides.",
+  cat:["The cat bats the yarn.","小猫在拨毛线。"],
+  dog:["The dog plays ball.","小狗在玩球。"],
+  rabbit:["The rabbit hops.","小兔在跳。"],
+  panda:["The panda eats bamboo.","熊猫在吃竹子。"],
+  lion:["The lion roars.","狮子在吼叫。"],
+  tiger:["The tiger pounces.","老虎向前扑。"],
+  monkey:["The monkey eats a banana.","猴子在吃香蕉。"],
+  elephant:["The elephant sprays water.","大象在喷水。"],
+  giraffe:["The giraffe reaches for leaves.","长颈鹿伸长脖子够树叶。"],
+  horse:["The horse trots.","小马在小跑。"],
+  cow:["The cow eats grass.","奶牛在吃草。"],
+  sheep:["The sheep shakes.","绵羊抖了抖身子。"],
+  pig:["The pig nudges an apple.","小猪用鼻子拱苹果。"],
+  duck:["The duck swims.","小鸭在游泳。"],
+  chicken:["The chicken pecks.","小鸡在啄食。"],
+  goose:["The goose flaps its wings.","大鹅扇动翅膀。"],
+  zebra:["The zebra runs.","斑马在奔跑。"],
+  bear:["The bear eats honey.","小熊在吃蜂蜜。"],
+  fox:["The fox wags its tail.","狐狸在摇尾巴。"],
+  squirrel:["The squirrel eats a nut.","松鼠在吃坚果。"],
+  mouse:["The mouse sniffs the cheese.","小老鼠在闻奶酪。"],
+  frog:["The frog catches a bug.","青蛙捉住了一只虫子。"],
+  snail:["The snail stretches.","蜗牛伸展身体。"],
+  penguin:["The penguin slides.","企鹅在滑行。"],
 };
 export function mount(stage,item){
   const id=item.id,[top,bottom,label,sound]=friends[id];
@@ -318,18 +318,25 @@ export function mount(stage,item){
   const soundLabel=['dog','cat','frog','cow','pig','sheep','hen'].includes(sound)?'听叫声':'听音效';
   if(controls)controls.innerHTML=`<button>${icon('play')}${label}</button>${url?`<button>${icon('sound')}${soundLabel}</button>`:''}`;
   const act=direct(stage,id);
+  const [text,translation]=sentences[id];
+  const caption=stage.parentElement.querySelector('.z-caption');
   const action={
-    text:sentences[id],
-    url:'audio/actions/'+id+'.mp3',
+    text,
+    url:'audio/actions/'+id+'.mp3?v=2',
     finish(){
       if(!stage.isConnected||document.hidden||!data.auto||data.quiet||!url)return;
       playClip(url,1,audioGeneration,()=>{},()=>{},.65);
     }
   };
+  if(caption){
+    caption.innerHTML=`<span><b lang="en">${text}</b><small lang="zh">${translation}</small></span>${icon('sound')}`;
+    caption.onclick=()=>pronounce(item,false,true,null,{...action,finish(){}});
+  }
   let lastTap=-Infinity,spoken=-1;
   stage.onclick=()=>{
     // 每次轻触都重新起跳。快速连点只合并语音，不锁住动作。
     act();
+    if(caption)caption.hidden=false;
     const now=performance.now();
     const repeat=spoken===audioGeneration&&now-lastTap<450;
     lastTap=now;

@@ -487,6 +487,19 @@ body.still *,body.still *:before,body.still *:after{animation:none!important;tra
 .z-label small{font-size:16px}
 .z-label .icon{color:#168356;width:26px}
 .z-label .shot{width:74px;height:74px;border-radius:22px;border:3px solid white;box-shadow:0 3px 10px #30553424}
+.z-line{display:grid;align-items:center;max-width:440px;min-height:74px;margin:0 auto 10px;color:#667970;font-size:15px}
+.z-line>*{grid-area:1/1}
+.z-caption:not([hidden]){display:flex;background:#e6f6ed;color:#15593e;min-height:74px;border-radius:20px;padding:8px 10px;font-size:clamp(16px,4.6vw,21px);line-height:1.3}
+.z-caption small{display:block;font-size:15px;color:#446859;margin-top:3px;font-weight:500}
+.z-caption .icon{color:#168356;flex:none}
+.z-line:has(.z-caption:not([hidden]))>span{visibility:hidden}
+@media(max-height:650px){
+ .zoo .z-land{max-width:34svh}
+ .zoo .z-bar{margin-bottom:4px}
+ .zoo .z-label{margin:5px auto}
+ .zoo .z-line,.zoo .z-caption{min-height:62px;margin-bottom:0}
+ .zoo .z-caption{font-size:15px;padding:4px 6px}
+}
 .z-buttons{display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap}
 .z-buttons button{padding:0 16px;min-height:46px;background:#ffedc6;color:#774310;border-radius:22px}
 .z-buttons button+button{color:#116946;background:#def3e4}
@@ -495,7 +508,7 @@ body.still *,body.still *:before,body.still *:after{animation:none!important;tra
 .zoo .actions .primary{flex:1;max-width:220px}
 .zoo [data-friend]{touch-action:manipulation}
 .zoo .z-land,.zoo .z-label{touch-action:manipulation}
-@media(max-height:690px){.z-land{max-width:max(234px,47svh)}.z-label .shot{width:56px;height:56px}.z-label{margin:9px auto}.zoo .actions{margin-top:10px}}
+@media(max-height:740px){.z-land{max-width:max(234px,44svh)}.z-label .shot{width:56px;height:56px}.z-label{margin:9px auto}.zoo .actions{margin-top:10px}}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1218,7 +1231,7 @@ function pronounce(i,question=false,explicit=false,demo=null,action=null){
   const text=action?.text||(question?promptFor(i):i.car?i.zh+'。':i.en.toLowerCase()+'.');
   const say=new SpeechSynthesisUtterance(text);
   utterance=say;
-  say.lang=v.lang;say.voice=v;say.rate=speeds[teacher.pace][i.car?1:0];
+  say.lang=v.lang;say.voice=v;say.rate=speeds[teacher.pace][i.car?1:0]*(action ? .83 : 1);
   say.pitch=1;
   const current=()=>gen===audioGeneration&&utterance===say;
   say.onstart=()=>{if(current())clearTimeout(startTimer)};
@@ -1756,7 +1769,7 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=3').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=4').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
@@ -1771,6 +1784,7 @@ function animalPage(i,learning=false){
   render(`<section class="zoo">${bar}
     <button class="z-land" data-subject="${i.id}" aria-label="和${i.zh}玩">${svg(i.id)}</button>
     <button class="z-label" data-say="${i.id}">${svg(i.id)}<span lang="en">${i.en}<small lang="zh">${i.zh} · 听单词</small></span>${icon('sound')}</button>
+    <div class="z-line"><span>点点小动物，听一句英语</span><button class="z-caption" hidden></button></div>
     ${learning?'<div class="z-buttons"></div>':''}<div class="actions">${controls}</div></section>`,learning?'lesson':'park');
   pronounce(i);
   if(!learning)touchWord(i);
