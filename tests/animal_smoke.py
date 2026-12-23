@@ -22,7 +22,7 @@ with local_server() as url, sync_playwright() as pw:
     p.tap('[data-play=garden]')
     p.wait_for_selector('.world')
     effects = {k:'audio/nature/'+v+'.mp3' for k,v in dict(
-        cat='cat',dog='dog',rabbit='crunch',panda='crunch',lion='roar',tiger='roar',
+        cat='cat',dog='dog',panda='crunch',lion='roar',
         monkey='chatter',elephant='trumpet',giraffe='crunch',cow='cow',sheep='sheep',
         pig='pig',duck='quack',chicken='hen',frog='frog').items()}
     visited = set()

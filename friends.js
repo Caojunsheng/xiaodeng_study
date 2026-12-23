@@ -2,10 +2,10 @@
 const friends={
   cat:['#ffbf68','#dc702d','拨毛线球','cat'],
   dog:['#ffcd81','#b97537','接皮球','dog'],
-  rabbit:['#fffdf5','#edd8c4','跳一跳','crunch'],
+  rabbit:['#fffdf5','#edd8c4','跳一跳',''],
   panda:['#fffdf4','#dedaca','吃竹子','crunch'],
   lion:['#ffd371','#dc812d','吼一声','roar'],
-  tiger:['#ffb637','#ef671a','扑蝴蝶','roar'],
+  tiger:['#ffb637','#ef671a','扑蝴蝶',''],
   monkey:['#d68b48','#8b4523','摘香蕉','chatter'],
   elephant:['#9fc4ed','#6287bd','喷水花','trumpet'],
   giraffe:['#ffd571','#e59533','够树叶','crunch'],
@@ -19,7 +19,7 @@ const friends={
   zebra:['#fffdfa','#d5dce1','跨步跑',''],
   bear:['#c68855','#7d4229','尝蜂蜜',''],
   fox:['#ff9b48','#d94418','甩尾巴',''],
-  squirrel:['#e5994c','#a54d21','藏松果',''],
+  squirrel:['#e5994c','#a54d21','吃坚果',''],
   mouse:['#bfb2aa','#8a7982','闻奶酪',''],
   frog:['#b1df56','#50ab4c','捉飞虫','frog'],
   snail:['#e5e790','#96ba52','伸触角',''],
@@ -228,11 +228,21 @@ function direct(stage,id){
     }
   };
   let run=0;
-  return ()=>{
+  return alternate=>{
     run++;
     if(reduced()||!stage.animate){stage.style.boxShadow=run%2?'inset 0 0 0 4px #5dbe82':'none';return}
     for(const a of stage.getAnimations({subtree:true}))a.cancel();
     const sign=run%2?1:-1;
+    if(alternate){
+      if(id==='cat'){
+        const stretch=(part,x,y,a)=>move(part,[still,translate(x,y,a),translate(x,y,a),still],2050);
+        stretch('head',0,41,6);stretch('torso',0,9,0);
+        for(const paw of ['reach','arm'])stretch(paw,18,33,-36);
+        rock('tail',-42,2000,1,'bottom');
+      }else if(id==='dog'){rock('tail',-48,260,6,'bottom');rock('head',10,820,2)}
+      else rock('ear',id==='rabbit'?23:31,510,3,id==='rabbit'?'bottom':'left');
+      return;
+    }
     rock('ear',8,310);
     switch(id){
       case 'cat':case 'dog':
@@ -307,7 +317,7 @@ export function mount(stage,item){
   const id=item.id,[top,bottom,label,sound]=friends[id];
   const [x,y]=({tiger:[299,81],fox:[296,82],monkey:[309,76],frog:[310,119],giraffe:[332,77],chicken:[335,239],snail:[334,55],lion:[319,79],cow:[335,240]})[id]||[304,232];
   stage.innerHTML=`<svg class="world" viewBox="0 0 400 300" aria-hidden="true">
-    ${glow(top,bottom,'coat')}${landscape(id)}
+    ${glow(top,bottom,'coat')}${phrases[id+'2']?'<image href="images/meadow.webp" width="400" height="300"/>':landscape(id)}
     ${oval(200,253,112,13,'#29553d26')}
     ${at(200,155,joint('arrival',joint('animal',animal(id))))}
     ${at(x,y,joint('toy',prop(id)))}</svg>`;
@@ -332,20 +342,33 @@ export function mount(stage,item){
     caption.innerHTML=`<span><b lang="en">${text}</b><small lang="zh">${translation}</small></span>${icon('sound')}`;
     caption.onclick=()=>speak(true);
   }
-  let spoken=-1;
+  let spoken=-1,alternate=false,ready=0;
+  const original=action.url,second=phrases[id+'2'];
   function speak(explicit=false){
     if(!explicit&&(spoken===audioGeneration||!data.auto))return;
-    pronounce(item,false,explicit,null,{...action,finish(){
+    pronounce(item,false,explicit,null,{...action,started(){spoken=audioGeneration},finish(){
       spoken=-1;
-      if(!explicit)action.finish();
+      if(!explicit&&action.url===original)action.finish();
     }});
     spoken=audioGeneration;
   }
   stage.onclick=()=>{
     // 每次轻触都重新起跳。快速连点只合并语音，不锁住动作。
-    act();
+    if(second&&(spoken===audioGeneration||performance.now()<ready)){
+      if(!reduced())stage.querySelector('.z-head,.z-ear,.z-animal')?.animate([{opacity:1},{opacity:.9},{opacity:1}],{duration:160});
+      return;
+    }
+    if(second){
+      const [en,zh]=alternate?second:sentences[id];
+      action.text=en;action.url=alternate?'audio/actions/'+id+'2.mp3':original;
+      caption.querySelector('b').textContent=en;
+      caption.querySelector('small').textContent=zh;
+      ready=performance.now()+(reduced()?200:alternate&&id==='cat'?2050:1250);
+    }
+    act(alternate);
+    if(second)alternate=!alternate;
     if(caption)caption.hidden=false;
-    speak();
+    if(spoken!==audioGeneration)speak();
   };
   if(controls){
     controls.firstChild.onclick=stage.onclick;
@@ -357,3 +380,22 @@ export function mount(stage,item){
   }
   return action.url;
 }
+
+const phrases={
+ "cat2": [
+  "The cat stretches.",
+  "小猫伸懒腰。"
+ ],
+ "dog2": [
+  "The dog wags its tail.",
+  "小狗摇尾巴。"
+ ],
+ "rabbit2": [
+  "The rabbit wiggles its ears.",
+  "小兔动动耳朵。"
+ ],
+ "elephant2": [
+  "The elephant flaps its ears.",
+  "大象扇耳朵。"
+ ]
+};

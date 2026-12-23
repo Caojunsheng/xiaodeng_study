@@ -72,3 +72,9 @@
 - 230 张单词图、首页小猫和汽车馆封面使用 AI 生成的写实配图。12 张颜色卡保留纯色色块。
 - 车标来自 [car-logos-dataset v2.9.0](https://github.com/filippofilip95/car-logos-dataset/tree/v2.9.0)，用于图形识别教学。车标有不同年代和款式，相关商标归各自权利人所有。素材许可说明附在 HTML 内。
 - 使用 sherpa-onnx 和 Piper 的 en_US-lessac-medium 与 zh_CN-huayan-medium 模型预生成英语、普通话语音。在线版优先使用本机对应语言的语音，缺少合适音色或朗读失败时使用这些录音。离线单文件版沿用原来的播放方式。
+
+### 第二批互动
+
+首页「玩挖掘机」依次挖土、抬臂、翻斗。贴纸书在游戏乐园中。小猫、小狗、兔子和大象各有两个交替动作。捉迷藏默认两选一，完成后「换难度」可切换为三选一。学习卡的「玩一玩」仍可回到原卡片。
+
+第二批 28 个动作短句使用 FFmpeg 的 Flite SLT 美式英语合成备用音频，存放在 audio/actions/。林间草地背景 images/meadow.webp 为 AI 生成。运行 python3 tests/story_smoke.py 可检查新增短句、分步操作和捉迷藏线索。
