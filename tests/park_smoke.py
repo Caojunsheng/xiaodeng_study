@@ -120,7 +120,7 @@ def exercise(page, url):
     assert not page.locator(".z-buttons, [data-play=road]").count()
     click(".z-label")
     click("[data-friend]")
-    home()
+    click(".picture [data-to=home]")
     play("park")
     play("book")
     click('nav [data-to="cars"]')

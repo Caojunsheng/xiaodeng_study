@@ -10,6 +10,7 @@ packs=[]
 for group,name,files in [
     (words[:24],'动物朋友',['friends.js?v=9','images/meadow.webp']),
     (words[85:109],'交通工具',['park.js?media=7','park.css?v=7','stories.js?v=2'])]:
+    if group[0]=='cat':files.extend('images/book/'+k+suffix+'.webp' for k in ['cat','dog','duck'] for suffix in ['', '-cover'])
     files+=common
     for word in group:
         files.extend([f'images/cards/{word}.webp',f'audio/clips/{word}.mp3'])
