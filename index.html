@@ -567,30 +567,6 @@ body.still *,body.still *:before,body.still *:after{animation:none!important;tra
  .zoo .z-label,.zoo .actions{margin:0 auto}
  .zoo .z-label .shot{width:42px;height:42px}
 }
-@media(max-height:600px) and (orientation:portrait){.lesson.game .quiz h1{font-size:18px;margin:0}.lesson.game .quiz #feedback{margin:0}.lesson.game .quiz .choices{margin-block:2px}.lesson.game .quiz :is(.basket,.hungry){font-size:42px;margin:0}}
-body:has(.picture) :is(header,nav){display:none}
-#app:has(.picture){padding:0;margin:auto;max-width:none}
-.picture{height:100svh;background:#fff9ed;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2svh;padding:8px 0 max(12px,env(safe-area-inset-bottom));color:#214e36}
-.booktop{width:min(100%,560px);text-align:center;position:relative;font-size:22px;font-weight:850;line-height:46px}
-.booktop button{position:absolute;left:12px;width:46px;height:46px;border-radius:50%;background:white}
-.spread{width:min(100%,61svh,560px);aspect-ratio:1;position:relative;border-radius:28px;overflow:hidden;flex:none}
-.spread .z-land{background-size:301.5% 301.5%;padding:0;touch-action:manipulation}
-.spread img{width:100%;height:100%;display:block}
-.prop{position:absolute;right:0;bottom:0;width:40%;height:43%;touch-action:manipulation}
-.prop span{position:absolute;right:30%;top:-17%;color:#fff9b8;font-size:31px;text-shadow:0 1px 5px #ae6b00}
-@media(prefers-reduced-motion:no-preference){.prop span{animation:gleam 3s infinite}}
-@keyframes gleam{0%,65%,100%{opacity:.15;transform:scale(.5)}80%{opacity:1;transform:scale(1.2)}}
-.picture .z-label{margin:0;min-height:76px;color:inherit;font-size:clamp(20px,6vw,32px)}
-.picture .z-label b{display:inline;font-weight:850}.picture .z-label span{display:block}
-.picture .z-label b:lang(en){vertical-align:middle}
-.picture .z-label .icon{display:inline-block;margin-left:8px;vertical-align:middle}
-.picture small{display:block;margin-top:5px}
-.picture .primary{background:#588821;min-width:190px;min-height:52px}
-@media(orientation:landscape) and (max-height:600px){
-.picture{display:grid;grid-template-columns:48% 48%;grid-template-rows:1fr 1fr 1fr;justify-items:center;gap:0}
-.spread{grid-row:1/4;width:min(100%,90svh)}
-.picture .z-label{font-size:19px}
-}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1924,8 +1900,8 @@ function init(){
     if(!btn||btn.disabled)return;
     const d=btn.dataset;
     if(d.brand)readBrand(btn);
-    else if(d.friend)(btn.closest('.picture')?picturePage:animalPage)(all.get(d.friend));
-    else if(d.play==='garden')openPictureBook();
+    else if(d.friend)animalPage(all.get(d.friend));
+    else if(d.play==='garden'){deck=[];animalPage(all.get('cat'))}
     else if(d.play==='scene'&&all.get(d.id)?.group===topics[0]){deck=[];animalPage(all.get(d.id))}
     else if(d.play)openPark(btn);
     else if(d.demo)pronounce(all.get(sampleIds[d.demo]),!!d.ask,true,btn);
@@ -1957,94 +1933,6 @@ let animalModule,animalPending;
 function getFriends(){
   return animalPending??=import('./friends.js?v=9').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
-const pictureBooks={
- cat:['cat','毛线球','The cat bats the yarn.','小猫在拨毛线。'],
- dog:['dog','皮球','The dog plays ball.','小狗在玩球。'],
- duck:['quack','睡莲','The duck swims.','小鸭在游泳。']
-};
-function openPictureBook(){
- const first=all.get('cat');
- deck=[first,...shuffle(['duck','dog'].map(id=>all.get(id))),...shuffle(first.group.items.filter(i=>!pictureBooks[i.id]))];
- picturePage(first);
-}
-function picturePage(i){
- const id=i.id;
- if(!pictureBooks[id])return animalPage(i);
- const next=upcoming(i);
- const [sound,toy,en,zh]=pictureBooks[id];
- const cover=k=>'images/book/'+k+'-cover.webp';
- const call='audio/nature/'+sound+'.mp3';
- const action={text:en,url:'audio/actions/'+id+'.mp3'+(id==='cat'?'?v=2':''),finish(){}};
- render(`<section class="picture">
- <div class="booktop"><button data-to="home" aria-label="返回乐园">${icon('back')}</button>动物朋友</div>
- <div class="spread">
- <button class="z-land" data-subject="${id}" aria-label="听${i.zh}叫"><img class="world" src="${cover(id)}" alt=""></button>
- <button class="prop" aria-label="点${toy}"><span>✦</span></button>
- </div>
- <button class="z-label"></button>
- <button class="primary" data-friend="${next.id}">${icon('repeat')}换一个</button>
- </section>`,'park');
- touchWord(i);
- pronounce(i);
- const stage=$('.spread'),pet=$('.z-land'),prop=$('.prop'),label=$('.z-label');
- const sheet=new Image();
- const still=data.still||matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(still)prop.firstChild.style.animation="none";
- let ready=false,frame=0,timer,idle,repeat=false,dive=false;
- const paint=n=>{
-   frame=n;
-   if(!ready)return;
-   pet.style.backgroundPosition=(n%3*50)+'% '+(Math.floor(n/3)*50)+'%';
- };
- function sequence(poses){
-   clearTimeout(timer);clearTimeout(idle);
-   function advance(){
-     if(!stage.isConnected)return;
-     const pair=poses.shift();
-     if(!pair){paint(0);rest();return}
-     paint(pair[0]);
-     timer=setTimeout(advance,pair[1]);
-   }
-   if(!still)advance();
- }
- function rest(){
-   if(still)return;
-   idle=setTimeout(()=>{if(stage.isConnected&&!document.hidden)sequence([[1,125]])},4200);
- }
- function caption(phrase){
-   label.innerHTML='<span><b lang="en">'+(phrase?phrase.text:i.en)+'</b>'+icon('sound')+'<small>'+(phrase?(phrase===action?zh:'小鸭潜下水。'):i.zh)+'</small></span>';
-   label.onclick=()=>pronounce(i,false,true,null,phrase);
- }
- caption(null);
- pet.onclick=()=>{
-   stopSound();
-   playClip(call,1,audioGeneration,()=>{},()=>tell('请再点一下'),.9);
-   caption(null);
-   repeat=!repeat;
-   sequence([[3,110],[4,300],[5,140],[3,85],[0,130],[repeat?1:2,repeat?130:530]]);
- };
- prop.onclick=()=>{
-   const underwater=id==='duck'&&dive;
-   const phrase=underwater?{text:'The duck dives.',url:'audio/actions/duck2.mp3',finish(){}}:action;
-   dive=!dive;
-   caption(phrase);
-   pronounce(i,false,true,null,phrase);
-   sequence([[6,240],[7,180],...(id==='duck'&&!underwater?[[6,230],[7,260]]:[[8,420]]),[7,170],[6,210]]);
- };
- sheet.onload=()=>{
-   if(!stage.isConnected)return;
-   ready=true;
-   pet.style.backgroundImage='url('+sheet.src+')';
-   paint(frame);
-   pet.firstChild.style.opacity=0;
-   if(!timer)rest();
-   if(!navigator.connection?.saveData&&pictureBooks[next.id])new Image().src=cover(next.id);
- };
- sheet.onerror=()=>{if(stage.isConnected){deck.unshift(i);animalPage(i)}};
- sheet.src='images/book/'+id+'.webp';
- if(context&&!navigator.connection?.saveData)for(const url of [call,action.url])audioBuffer(url,'low').catch(()=>{});
-}
-
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
   const s=learning?session:null;

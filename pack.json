@@ -4,12 +4,6 @@
     "files": [
       "friends.js?v=9",
       "images/meadow.webp",
-      "images/book/cat.webp",
-      "images/book/cat-cover.webp",
-      "images/book/dog.webp",
-      "images/book/dog-cover.webp",
-      "images/book/duck.webp",
-      "images/book/duck-cover.webp",
       "index.html",
       "images/home.webp",
       "images/icon.png",
@@ -127,7 +121,7 @@
       "audio/nature/hen.mp3",
       "audio/nature/frog.mp3"
     ],
-    "mb": 2.45
+    "mb": 1.45
   },
   {
     "name": "交通工具",

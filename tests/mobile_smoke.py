@@ -10,7 +10,6 @@ with local_server() as url, sync_playwright() as pw:
     p.wait_for_function('navigator.serviceWorker.controller !== null')
     ev("teacher.en='recording'")
     p.tap('[data-play=garden]')
-    p.evaluate("animalPage(all.get('cat'))")
     p.wait_for_selector('.world')
     p.tap('.z-land')
     ev("async()=>{window.expected=await audioBuffer('audio/actions/cat.mp3?v=2')}")

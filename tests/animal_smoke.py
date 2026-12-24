@@ -20,7 +20,6 @@ with local_server() as url, sync_playwright() as pw:
       }
     }""")
     p.tap('[data-play=garden]')
-    p.evaluate("animalPage(all.get('cat'))")
     p.wait_for_selector('.world')
     effects = {k:'audio/nature/'+v+'.mp3' for k,v in dict(
         cat='cat',dog='dog',panda='crunch',lion='roar',
