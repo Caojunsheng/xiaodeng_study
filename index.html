@@ -1186,7 +1186,7 @@ async function fetchClip(url,priority){
 // 等首页加载完再预取第一声，不提前创建手机音频上下文。
 window.addEventListener('load',()=>{
   if(navigator.connection?.saveData||location.protocol==='file:')return;
-  if(data.auto&&view==='home'&&!document.hidden&&!selectedVoice('en')&&!buffers.has(catClip)){
+  if(data.auto&&view==='home'&&!document.hidden&&animalRecording()&&!buffers.has(catClip)){
     pendingCat=fetchClip(catClip,'low');
     pendingCat.catch(()=>{pendingCat=null});
   }
@@ -1221,9 +1221,9 @@ function warmNext(items,item,question=false,effect=''){
     if(!question&&item.group===topics[0]&&animalModule){
       const sound=animalModule.effectURL(item.id);
       if(sound&&!data.quiet)audioBuffer(sound,'low').catch(()=>{});
-      if(!selectedVoice('en'))audioBuffer('audio/actions/'+item.id+'.mp3?v=2','low').catch(()=>{});
+      if(animalRecording())audioBuffer('audio/actions/'+item.id+'.mp3?v=2','low').catch(()=>{});
     }
-    if(!effect&&selectedVoice(item.car?'zh':'en'))return;
+    if(!effect&&!(item.group===topics[0]&&animalRecording())&&selectedVoice(item.car?'zh':'en'))return;
     audioBuffer(effect||clipURL(item,question),'low').catch(()=>{});
   },250);
 }
@@ -1252,6 +1252,11 @@ function localVoices(lang){
     .sort((a,b)=>score(b)-score(a));
 }
 const voiceId=v=>v.voiceURI||v.name;
+// Avoid retrying a stalled system voice until the user selects one again.
+let animalVoiceFailed=false;
+function animalRecording(){
+  return animalVoiceFailed||teacher.en==='auto'||teacher.en==='recording';
+}
 function selectedVoice(lang){
   if(teacher[lang]==='recording')return null;
   const list=localVoices(lang);
@@ -1276,7 +1281,7 @@ function voicePanel(){
       <option value="system" ${teacher.praise==='system'?'selected':''}>本机普通话</option>
     </select></label><button data-action="praise">👍 试听鼓励</button></div>
     <p>答对后点「再听单词」或「再听车名」可停留在这一题。温柔女声和明亮女声是两种预先合成的女声，只用于“登登，你真棒！”。关闭自动发音后只展示贴纸。</p>
-    <p>试听不会计入学习记录。没有合适的本机声音时使用原录音。</p>
+    <p>试听不会计入学习记录。动物朋友默认使用原录音，可手动选择本机音色。</p>
     <div id="voice-status" role="status"></div>
   </section>`;
 }
@@ -1302,6 +1307,7 @@ function changeTeacher(event){
   const key=event.target.dataset.setting;
   if(!['en','zh','pace','advance','praise'].includes(key))return;
   stopSound();
+  if(key==='en')animalVoiceFailed=false;
   teacher[key]=event.target.value;
   try{localStorage.setItem(preferenceKey,JSON.stringify(teacher));voiceStatus('已保存，可点上方按钮试听。')}
   catch{voiceStatus('当前设置仅在本次打开时有效。')}
@@ -1326,7 +1332,8 @@ function pronounce(i,question=false,explicit=false,demo=null,action=null){
   }
   stopSound();
   if(!data.auto&&!explicit)return;
-  const gen=audioGeneration,lang=i.car?'zh':'en',v=selectedVoice(lang);
+  const animal=i.group===topics[0]&&!question&&!demo;
+  const gen=audioGeneration,lang=i.car?'zh':'en',v=animal&&animalRecording()?null:selectedVoice(lang);
   const intro=!action&&!question&&!explicit&&!demo;
   opening=intro?{item:i,gen}:null;
   const button=demo||(dialog.open?dialog:root).querySelector('.listen');
@@ -1354,10 +1361,15 @@ function pronounce(i,question=false,explicit=false,demo=null,action=null){
   say.lang=v.lang;say.voice=v;say.rate=speeds[teacher.pace][i.car?1:0]*(action ? .83 : 1);
   say.pitch=1;
   const current=()=>gen===audioGeneration&&utterance===say;
-  say.onstart=()=>{if(current())clearTimeout(startTimer)};
+  say.onstart=()=>{
+    if(!current())return;
+    clearTimeout(startTimer);
+    if(animal)startTimer=setTimeout(fail,action?6000:2600);
+  };
   say.onend=()=>{if(current()){clearTimeout(startTimer);utterance=null;done()}};
   const fail=()=>{
     if(!current())return;
+    if(animal)animalVoiceFailed=true;
     clearTimeout(startTimer);utterance=null;synth.cancel();fallback();
   };
   say.onerror=fail;
@@ -1378,6 +1390,8 @@ async function playClip(url,rate,gen,done,fail,volume=1){
   if(context){
     try{
       const buffer=await audioBuffer(url);
+      if(context.state!=='running'&&gen===audioGeneration)
+        await Promise.race([context.resume().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,180))]);
       if(gen!==audioGeneration)return;
       if(context.state==='running'){
         const node=context.createBufferSource();
@@ -1899,6 +1913,11 @@ function init(){
   route();window.addEventListener('hashchange',route);
   $('#audioSwitch').onclick=()=>{
     data.auto=!data.auto;stopSound();save();soundToggle();
+    const stage=$('.z-land');
+    if(stage){
+      $('.z-line>span').textContent=animalHint();
+      if(data.auto)pronounce(all.get(stage.dataset.subject));
+    }
     tell(data.auto?'已开启自动发音':'已关闭自动发音，仍可点按播放');
   };
   dialog.onclose=()=>{
@@ -1926,7 +1945,7 @@ function init(){
       getFriends().catch(()=>{});
       warmCall(item);
     }
-    if(context&&!selectedVoice(item.car?'zh':'en'))audioBuffer(clipURL(item,false)).catch(()=>{});
+    if(context&&((item.group===topics[0]&&animalRecording())||!selectedVoice(item.car?'zh':'en')))audioBuffer(clipURL(item,false)).catch(()=>{});
   },{passive:true});
   document.addEventListener('click',e=>{
     const btn=e.target.closest('button');
@@ -1964,12 +1983,15 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=10').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=11').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function warmCall(item){
   if(!context||!data.auto||data.quiet||navigator.connection?.saveData)return;
   const url=item.id==='cat'?'audio/nature/cat.mp3':animalModule?.effectURL(item.id);
   if(url)audioBuffer(url).catch(()=>{});
+}
+function animalHint(){
+  return data.auto?'点点小动物，听一句英语':'自动发音已关 · 点小动物听英语';
 }
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
@@ -1984,7 +2006,7 @@ function animalPage(i,learning=false){
   render(`<section class="zoo">${bar}
     <div class="z-frame"><button class="z-land" data-subject="${i.id}" aria-label="和${i.zh}玩">${svg(i.id)}</button></div>
     <button class="z-label" data-say="${i.id}">${svg(i.id)}<span lang="en">${i.en}<small lang="zh">${i.zh} · 听单词</small></span>${icon('sound')}</button>
-    <div class="z-line"><span>点点小动物，听一句英语</span><button class="z-caption" hidden></button></div>
+    <div class="z-line"><span>${animalHint()}</span><button class="z-caption" hidden></button></div>
     ${learning?'<div class="z-buttons"></div>':''}<div class="actions">${controls}</div></section>`,learning?'lesson':'park');
   pronounce(i);
   warmCall(i);
@@ -1995,7 +2017,7 @@ function animalPage(i,learning=false){
     const actionURL=m.mount(stage,i);
     if(next)warmNext([next],next);
     else warmNext([],s.questions[0],true);
-    if(context&&data.auto&&!selectedVoice('en')&&!navigator.connection?.saveData)
+    if(context&&data.auto&&animalRecording()&&!navigator.connection?.saveData)
       audioBuffer(actionURL,'low').catch(()=>{});
   };
   if(animalModule)mount(animalModule);
