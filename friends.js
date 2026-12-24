@@ -342,6 +342,10 @@ const sentences={
   snail:["The snail stretches.","蜗牛伸展身体。"],
   penguin:["The penguin slides.","企鹅在滑行。"],
 };
+export function effectURL(id){
+  const sound=friends[id]?.[3];
+  return sound?'audio/nature/'+sound+'.mp3':'';
+}
 export function mount(stage,item){
   const id=item.id,[top,bottom,label,sound]=friends[id];
   const [x,y]=({tiger:[299,81],fox:[296,82],monkey:[309,76],frog:[310,119],giraffe:[332,77],chicken:[335,239],snail:[334,55],lion:[319,79],cow:[335,240]})[id]||[304,232];
@@ -353,7 +357,7 @@ export function mount(stage,item){
   stage.querySelector('.z-tongue')?.setAttribute('opacity',0);
   stage.setAttribute('aria-label',label);
   const controls=stage.closest('.zoo').querySelector('.z-buttons');
-  const url=sound?'audio/nature/'+sound+'.mp3':'';
+  const url=effectURL(id);
   const call={cat:'喵喵',dog:'汪汪',cow:'哞哞',sheep:'咩咩',pig:'哼哼',quack:'嘎嘎',hen:'咯咯',frog:'呱呱',roar:'吼吼',chatter:'吱吱',trumpet:'听叫声'}[sound];
   if(controls)controls.innerHTML=`<button>${icon('play')}${label}</button>`;
   if(url){
@@ -362,14 +366,22 @@ export function mount(stage,item){
     bubble.innerHTML=icon('sound')+(call||'咔嚓');
     bubble.setAttribute('aria-label','听'+item.zh+(call?'的叫声':'吃东西'));
     (controls||stage.parentElement).append(bubble);
-    if(context&&data.auto&&!data.quiet&&!navigator.connection?.saveData)
-      audioBuffer(url,'low').catch(()=>{});
-    bubble.onclick=()=>{
+    const listen=()=>{
       stopSound();
       const gen=audioGeneration;
       bubble.classList.add('playing');
       const end=()=>{if(gen===audioGeneration)bubble.classList.remove('playing')};
       playClip(url,1,gen,end,()=>{end();if(gen===audioGeneration)tell('请点一下再试试')},.9);
+    };
+    // Touch triggers at contact. Preserve keyboard, mouse and synthetic clicks.
+    let touched=false;
+    bubble.onpointerdown=e=>{
+      touched=e.isPrimary&&e.pointerType==='touch';
+      if(touched)listen();
+    };
+    bubble.onclick=e=>{
+      if(!touched||!e.detail)listen();
+      touched=false;
     };
   }
   const act=direct(stage,id);
@@ -387,7 +399,7 @@ export function mount(stage,item){
     caption.innerHTML=`<span><b lang="en">${text}</b><small lang="zh">${translation}</small></span>${icon('sound')}`;
     caption.onclick=()=>speak(true);
   }
-  let spoken=-1,step=0,ready=0;
+  let spoken=-1,step=0,ready=0,lastMotion;
   const original=action.url,variants=[sentences[id],phrases[id+'2'],phrases[id+'3']].filter(Boolean);
   function speak(explicit=false){
     if(!explicit&&(spoken===audioGeneration||!data.auto))return;
@@ -403,7 +415,7 @@ export function mount(stage,item){
   stage.onclick=()=>{
     // 每次轻触都重新起跳。快速连点只合并语音，不锁住动作。
     if(spoken===audioGeneration||performance.now()<ready){
-      if(!reduced())stage.querySelector('.z-head,.z-ear,.z-animal')?.animate([{opacity:1},{opacity:.9},{opacity:1}],{duration:160});
+      act(lastMotion);
       return;
     }
     const [en,zh,motion]=variants[step];
@@ -412,9 +424,15 @@ export function mount(stage,item){
     caption.querySelector('b').textContent=en;
     caption.querySelector('small').textContent=zh;
     ready=performance.now()+(reduced()?200:step===1&&id==='cat'?2050:1600);
-    act(motion||step===1);
+    lastMotion=motion||step===1;
+    act(lastMotion);
     step=(step+1)%variants.length;
-    if(caption)caption.hidden=false;
+    caption.previousElementSibling.hidden=true;
+    caption.hidden=false;
+    if(data.auto&&context&&!selectedVoice('en')&&!navigator.connection?.saveData){
+      const nextURL=step?'audio/actions/'+id+(step+1)+'.mp3':original;
+      audioBuffer(nextURL,'low').catch(()=>{});
+    }
     if(spoken!==audioGeneration)speak();
   };
   if(controls)controls.firstChild.onclick=stage.onclick;
