@@ -1192,10 +1192,13 @@ window.addEventListener('load',()=>{
   }
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./media-worker.js').catch(()=>{});
 });
+// Keep the decoded result available synchronously inside a trusted click.
+const decodedClips=new WeakMap();
 function audioBuffer(url,priority='high'){
   if(buffers.has(url))return buffers.get(url);
   const task=(url===catClip&&pendingCat?pendingCat:fetchClip(url,priority))
     .then(bytes=>context.decodeAudioData(bytes))
+    .then(buffer=>{decodedClips.set(task,buffer);return buffer})
     .catch(error=>{
       if(buffers.get(url)===task)buffers.delete(url);
       throw error;
@@ -1385,11 +1388,12 @@ function unlockAudio(){
     if(context.state!=='running')context.resume().catch(()=>{});
   }catch{/* 不支持时直接使用音频元素 */}
 }
-async function playClip(url,rate,gen,done,fail,volume=1){
+async function playClip(url,rate,gen,done,fail,volume=1,checkOutput=false){
   unlockAudio();
   if(context){
     try{
-      const buffer=await audioBuffer(url);
+      const pending=audioBuffer(url);
+      const buffer=checkOutput ? (decodedClips.get(pending) || await pending) : await pending;
       if(context.state!=='running'&&gen===audioGeneration)
         await Promise.race([context.resume().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,180))]);
       if(gen!==audioGeneration)return;
@@ -1411,11 +1415,32 @@ async function playClip(url,rate,gen,done,fail,volume=1){
           while(n<limit&&Math.abs(pcm[n])<threshold)n++;
           if(n<limit)start=Math.max(0,n/buffer.sampleRate-.025);
         }
+        // Only monitor explicit animal calls. A started node can still be silent.
+        const meter=checkOutput?context.createAnalyser():null;
+        if(meter){meter.fftSize=8192;gain.connect(meter)}
         node.start(0,start);playing=node;
+        if(meter){
+          const since=performance.now();
+          setTimeout(()=>{
+            if(gen!==audioGeneration||playing!==node||document.hidden)return;
+            // A late timer may have missed a short bark. Don't play it twice.
+            if(performance.now()-since>260)return;
+            const samples=new Float32Array(meter.fftSize);
+            meter.getFloatTimeDomainData(samples);
+            if(samples.some(v=>Math.abs(v)>.0005))return;
+            playing=null;
+            node.onended=null;
+            node.stop();node.disconnect();gain.disconnect();
+            nativeClip(url,rate,gen,done,fail,volume);
+          },150);
+        }
         return;
       }
     }catch{/* 浏览器解码失败时使用原生播放器 */}
   }
+  return nativeClip(url,rate,gen,done,fail,volume);
+}
+async function nativeClip(url,rate,gen,done,fail,volume){
   if(gen!==audioGeneration)return;
   try{
     player.onended=done;player.volume=volume;player.src=url;player.playbackRate=rate;
@@ -1983,7 +2008,7 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=11').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=12').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function warmCall(item){
   if(!context||!data.auto||data.quiet||navigator.connection?.saveData)return;

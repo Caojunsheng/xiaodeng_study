@@ -371,18 +371,13 @@ export function mount(stage,item){
       const gen=audioGeneration;
       bubble.classList.add('playing');
       const end=()=>{if(gen===audioGeneration)bubble.classList.remove('playing')};
-      playClip(url,1,gen,end,()=>{end();if(gen===audioGeneration)tell('请点一下再试试')},.9);
+      playClip(url,1,gen,end,()=>{end();if(gen===audioGeneration)tell('请点一下再试试')},.9,true);
     };
-    // Touch triggers at contact. Preserve keyboard, mouse and synthetic clicks.
-    let touched=false;
-    bubble.onpointerdown=e=>{
-      touched=e.isPrimary&&e.pointerType==='touch';
-      if(touched)listen();
+    // Touch-down may fetch, but only the completed gesture can reliably unlock audio.
+    bubble.onpointerdown=()=>{
+      if(context)audioBuffer(url).catch(()=>{});
     };
-    bubble.onclick=e=>{
-      if(!touched||!e.detail)listen();
-      touched=false;
-    };
+    bubble.onclick=listen;
   }
   const act=direct(stage,id);
   const [text,translation]=sentences[id];
