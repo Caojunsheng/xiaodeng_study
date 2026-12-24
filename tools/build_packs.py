@@ -8,7 +8,7 @@ words=re.findall(r'\["([^"]+)", "[^"]+", "[^"]+"\]',html)
 common=['index.html','images/home.webp','images/icon.png','pack.json']
 packs=[]
 for group,name,files in [
-    (words[:24],'动物朋友',['friends.js?v=8','images/meadow.webp']),
+    (words[:24],'动物朋友',['friends.js?v=9','images/meadow.webp']),
     (words[85:109],'交通工具',['park.js?media=7','park.css?v=7','stories.js?v=2'])]:
     files+=common
     for word in group:

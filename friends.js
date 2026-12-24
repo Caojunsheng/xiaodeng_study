@@ -352,13 +352,29 @@ export function mount(stage,item){
     ${at(x,y,joint('toy',prop(id)))}</svg>`;
   stage.querySelector('.z-tongue')?.setAttribute('opacity',0);
   stage.setAttribute('aria-label',label);
-  const controls=stage.parentElement.querySelector('.z-buttons');
+  const controls=stage.closest('.zoo').querySelector('.z-buttons');
   const url=sound?'audio/nature/'+sound+'.mp3':'';
-  const soundLabel=['dog','cat','frog','cow','pig','sheep','hen'].includes(sound)?'听叫声':'听音效';
-  if(controls)controls.innerHTML=`<button>${icon('play')}${label}</button>${url?`<button>${icon('sound')}${soundLabel}</button>`:''}`;
+  const call={cat:'喵喵',dog:'汪汪',cow:'哞哞',sheep:'咩咩',pig:'哼哼',quack:'嘎嘎',hen:'咯咯',frog:'呱呱',roar:'吼吼',chatter:'吱吱',trumpet:'听叫声'}[sound];
+  if(controls)controls.innerHTML=`<button>${icon('play')}${label}</button>`;
+  if(url){
+    const bubble=document.createElement('button');
+    bubble.className=controls?'':'z-call';
+    bubble.innerHTML=icon('sound')+(call||'咔嚓');
+    bubble.setAttribute('aria-label','听'+item.zh+(call?'的叫声':'吃东西'));
+    (controls||stage.parentElement).append(bubble);
+    if(context&&data.auto&&!data.quiet&&!navigator.connection?.saveData)
+      audioBuffer(url,'low').catch(()=>{});
+    bubble.onclick=()=>{
+      stopSound();
+      const gen=audioGeneration;
+      bubble.classList.add('playing');
+      const end=()=>{if(gen===audioGeneration)bubble.classList.remove('playing')};
+      playClip(url,1,gen,end,()=>{end();if(gen===audioGeneration)tell('请点一下再试试')},.9);
+    };
+  }
   const act=direct(stage,id);
   const [text,translation]=sentences[id];
-  const caption=stage.parentElement.querySelector('.z-caption');
+  const caption=stage.closest('.zoo').querySelector('.z-caption');
   const action={
     text,
     url:'audio/actions/'+id+'.mp3?v=2',
@@ -377,7 +393,10 @@ export function mount(stage,item){
     if(!explicit&&(spoken===audioGeneration||!data.auto))return;
     pronounce(item,false,explicit,null,{...action,started(){spoken=audioGeneration},finish(){
       spoken=-1;
-      if(!explicit&&(action.url===original||id==='cow'))action.finish();
+      if(!explicit&&(action.url===original||call)){
+        if(call)ready=0;
+        action.finish();
+      }
     }});
     spoken=audioGeneration;
   }
@@ -398,14 +417,7 @@ export function mount(stage,item){
     if(caption)caption.hidden=false;
     if(spoken!==audioGeneration)speak();
   };
-  if(controls){
-    controls.firstChild.onclick=stage.onclick;
-    if(url)controls.lastChild.onclick=()=>{
-      act();
-      stopSound();
-      playClip(url,1,audioGeneration,()=>{},()=>tell('请点一下再试试'),.78);
-    };
-  }
+  if(controls)controls.firstChild.onclick=stage.onclick;
   return action.url;
 }
 
