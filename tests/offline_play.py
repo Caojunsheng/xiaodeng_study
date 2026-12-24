@@ -22,7 +22,7 @@ with local_server() as url, sync_playwright() as pw:
     for key,selector in [('cat','[data-play=garden]'),('excavator','[data-id=excavator]')]:
         p.tap(selector)
         p.wait_for_selector('.world' if key=='cat' else '.story')
-        p.tap('.z-land' if key=='cat' else '.main-toy')
+        p.tap('.prop' if key=='cat' else '.main-toy')
         p.wait_for_function("async url=>playing?.buffer===await audioBuffer(url)",arg='audio/actions/'+key+'.mp3'+('?v=2' if key=='cat' else ''))
         print(key,'offline OK',flush=True)
         p.evaluate("navigate('home')")
