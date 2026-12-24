@@ -346,7 +346,7 @@ export function mount(stage,item){
   const id=item.id,[top,bottom,label,sound]=friends[id];
   const [x,y]=({tiger:[299,81],fox:[296,82],monkey:[309,76],frog:[310,119],giraffe:[332,77],chicken:[335,239],snail:[334,55],lion:[319,79],cow:[335,240]})[id]||[304,232];
   stage.innerHTML=`<svg class="world" viewBox="0 0 400 300" aria-hidden="true">
-    ${glow(top,bottom,'coat')}${phrases[id+'2']?'<image href="images/meadow.webp" width="400" height="300"/>':landscape(id)}
+    ${glow(top,bottom,'coat')}${!['frog','duck','goose','penguin'].includes(id)?'<image href="images/meadow.webp" width="400" height="300"/>':landscape(id)}
     ${oval(200,253,112,13,'#29553d26')}
     ${at(200,155,joint('arrival',joint('animal',animal(id))))}
     ${at(x,y,joint('toy',prop(id)))}</svg>`;

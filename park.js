@@ -1,4 +1,4 @@
-import {extra,illustrate,perform} from "./stories.js?v=1";
+import {extra,illustrate,perform} from "./stories.js?v=2";
 // 首页不请求游戏模块或游戏样式。学习进度、点读和答对反馈由主页面统一管理。
 let musicTimer, note=0, musicContext;
 // 已打开的旧首页可能在发布后才首次进入乐园，沿用它的停止音效接口。
@@ -134,7 +134,7 @@ function question(s,i){
     const target=root.querySelector('[data-choice="'+i.id+'"]');
     const hint=cls=>{if(target.isConnected&&!s.done&&!document.hidden)target.classList.add(cls)};
     setTimeout(()=>hint('peek'),4000);
-    setTimeout(()=>{hint('more');if(target.isConnected&&!s.done&&!document.hidden)pronounce(i)},8000);
+    setTimeout(()=>{hint('more');if(target.isConnected&&!s.done&&!document.hidden&&!playing&&!utterance&&player.paused)pronounce(i)},8000);
   }
   ask(false);
   const next=s.questions[s.index+1];
@@ -154,7 +154,7 @@ function retry(btn){
   reveal(btn);
   btn.disabled=true;
   btn.classList.add('tried');
-  if(session.game.mode==='hide')root.querySelector('[data-choice]:not(:disabled)')?.classList.add('peek');
+  if(session.game.mode==='hide')root.querySelector('[data-choice="'+session.questions[session.index].id+'"]')?.classList.add('peek');
   $('#feedback').textContent='再试试看，还有小伙伴呢！';
   ask(false);
 }
@@ -206,7 +206,7 @@ function art(i){
   }
   return svg(id,'object');
 }
-function scene(i,fromLesson=false,swapped=false){
+function scene(i,fromLesson=false,swapped=false,keepWord=false){
   const {id,index:n,group}=i, soundKey=effects[id];
   const paint=swatches[id]||'#e45e44';
   const task=({lamp:'开关灯',door:'敲敲门',clock:'听滴答',umbrella:'撑雨伞',rain:'下雨啦',snow:'下雪啦',lightning:'听雷声'}[id]||tasks[n]);
@@ -225,9 +225,9 @@ function scene(i,fromLesson=false,swapped=false){
     ${[1,5,6,8].includes(n)?`<div class="picker">${group.items.map(k=>play('swap',svg(k.id,'',false,true,true),'pick',k.id)).join('')}</div>`:''}
     <div class="actions">${fromLesson?play('resume','回到卡片'):play('scene','换一个','secondary',next.id)}
     ${`<button class="primary" data-group="${n}">去学习</button>`}</div>
-  </section>`,'park');
+  </section>`,'park',keepWord);
   if(phrases[id])bindScene(i);
-  pronounce(i);
+  if(!keepWord)pronounce(i);
   $('.main-toy').setAttribute('aria-label',phrases[id]?.[1]||task);
   root.querySelectorAll('.pick').forEach((btn,k)=>{
     btn.setAttribute('aria-label',group.items[k].zh);
@@ -265,7 +265,7 @@ function action(key){
       break;
   }
 }
-export function open(key,id){
+export function open(key,id,keepWord=false){
   switch(key){
     case 'call':sound(calls[id],true);return;
     case 'meow':sound('cat',true);replay($('.kitten'),'sing');return;
@@ -277,7 +277,7 @@ export function open(key,id){
       $('.stage').classList.add('active');
       return;
     }
-    case 'scene':scene(all.get(id),view==='lesson');return;
+    case 'scene':scene(all.get(id),view==='lesson',false,keepWord);return;
     case 'resume':lesson(true);return;
     case 'ocean':aquarium();return;
     case 'swim':{
@@ -454,9 +454,11 @@ function bindScene(i){
    ready=performance.now()+(quiet?150:1600);
    stage.classList.add('changed','active');
    stage.dataset.phase=k;
+   // Cancel previous taps once, keeping simultaneous movement and opacity tracks.
+   const touched=new Set();
    const animate=(selector,frames,duration=1400)=>{
      for(const el of stage.querySelectorAll(selector)){
-       el.getAnimations().forEach(a=>a.cancel());
+       if(!touched.has(el)){el.getAnimations().forEach(a=>a.cancel());touched.add(el)}
        el.animate(frames.map(v=>typeof v==='string'?{transform:v}:v),{duration:quiet?1:duration,fill:'forwards',easing:'ease-in-out'});
      }
    };
