@@ -65,6 +65,13 @@ with local_server() as url, sync_playwright() as pw:
         ev("log.length=0;$('.z-label').click()")
         p.wait_for_function("log.length===1")
         assert ev("""async()=>log[0]===await audioBuffer(clipURL(all.get($('.z-land').dataset.subject)))""")
+        assert p.locator('.z-call').count()==int(bool(effect)), animal
+        if effect:
+            for _ in range(2):
+                ev('log.length=0')
+                p.tap('.z-call')
+                p.wait_for_function('log.length===1')
+                assert ev("async url=>log[0]===await audioBuffer(url)", effect), animal
         print(animal, 'OK', flush=True)
         ev("log.length=0;$('[data-friend]').click()")
     p.tap('#audioSwitch')
