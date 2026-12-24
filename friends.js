@@ -402,8 +402,8 @@ export function mount(stage,item){
   let spoken=-1,step=0,ready=0,lastMotion;
   const original=action.url,variants=[sentences[id],phrases[id+'2'],phrases[id+'3']].filter(Boolean);
   function speak(explicit=false){
-    if(!explicit&&(spoken===audioGeneration||!data.auto))return;
-    pronounce(item,false,explicit,null,{...action,started(){spoken=audioGeneration},finish(){
+    if(!explicit&&spoken===audioGeneration)return;
+    pronounce(item,false,explicit||!data.auto,null,{...action,started(){spoken=audioGeneration},finish(){
       spoken=-1;
       if(!explicit&&(action.url===original||call)){
         if(call)ready=0;
@@ -429,7 +429,7 @@ export function mount(stage,item){
     step=(step+1)%variants.length;
     caption.previousElementSibling.hidden=true;
     caption.hidden=false;
-    if(data.auto&&context&&!selectedVoice('en')&&!navigator.connection?.saveData){
+    if(data.auto&&context&&animalRecording()&&!navigator.connection?.saveData){
       const nextURL=step?'audio/actions/'+id+(step+1)+'.mp3':original;
       audioBuffer(nextURL,'low').catch(()=>{});
     }
