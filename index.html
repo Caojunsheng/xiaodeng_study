@@ -1354,11 +1354,11 @@ async function playClip(url,rate,gen,done,fail,volume=1){
         gain.gain.value=volume;
         node.connect(gain).connect(context.destination);
         node.onended=()=>{if(playing===node)playing=null;node.disconnect();gain.disconnect();done()};
-        // 跳过录音开头的静音，保留辅音前沿。环境音不裁剪。
+        // 保留辅音起始处的余量，跳过短句和叫声前的空白。
         let start=0;
-        if(url.startsWith('audio/clips/')){
+        if(url.startsWith('audio/')){
           const pcm=buffer.getChannelData(0);
-          const limit=Math.min(pcm.length,Math.floor(buffer.sampleRate*.2));
+          const limit=Math.min(pcm.length,Math.floor(buffer.sampleRate*.6));
           let n=0;
           while(n<limit&&Math.abs(pcm[n])<.001)n++;
           if(n<limit)start=Math.max(0,n/buffer.sampleRate-.025);
@@ -1386,10 +1386,10 @@ function soundToggle(){
   el.setAttribute('aria-label',el.title);
   el.setAttribute('aria-pressed',String(data.auto));
 }
-function render(html,tab='home'){
+function render(html,tab='home',keepWord=false){
   clearTimeout(warmTimer);
   clearReward();
-  stopSound();
+  if(!keepWord)stopSound();
   view=tab;
   park?.leave();
   $('nav').innerHTML=menu.map(([id,symbol,title])=>`<button data-to="${id}" ${view===id?'aria-current="page"':''}>${icon(symbol)}${title}</button>`).join('');
@@ -1646,7 +1646,7 @@ function lesson(resuming=false){
 }
 function quiz(){
   const s=session,i=s.questions[s.index];
-  s.attempts=0;s.done=false;
+  s.attempts=0;s.done=false;s.stay=false;
   if(s.game)return s.game.question(s,i);
   const peers=s.list.length>1?s.list:i.group.items;
   const other=shuffle(peers.filter(j=>j!==i))[0];
@@ -1733,7 +1733,7 @@ function encourage(text,preview=false,fallback=null){
   try{synth.speak(say)}catch{fail()}
 }
 function planAdvance(s){
-  if(teacher.advance!=='auto')return;
+  if(teacher.advance!=='auto'||s.stay)return;
   const index=s.index;
   const move=()=>{
     if(view!=='quiz'||session!==s||!s.done||s.index!==index||document.hidden)return;
@@ -1746,6 +1746,7 @@ function planAdvance(s){
   moveTimer=setTimeout(move,3200);
 }
 function revisitAnswer(){
+  session.stay=true;
   clearTimeout(moveTimer);
   const i=session.questions[session.index];
   $('#feedback').textContent=titleOf(i)+' · '+(i.car?'车标':i.zh);
@@ -1849,7 +1850,8 @@ function act(name){
 function init(){
   loadProgress();soundToggle();document.body.classList.toggle('still',!!data.still);
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){clearReward();stopSound()}
+    if(document.hidden){requestedPlay++;clearReward();stopSound()}
+    else if(view==='quiz'&&session?.done)planAdvance(session)
   });
   root.addEventListener('change',changeTeacher);
   root.addEventListener('change',e=>{
@@ -1924,7 +1926,7 @@ function upcoming(item,reset=false){
 }
 let animalModule,animalPending;
 function getFriends(){
-  return animalPending??=import('./friends.js?v=7').then(m=>animalModule=m,err=>{animalPending=null;throw err});
+  return animalPending??=import('./friends.js?v=8').then(m=>animalModule=m,err=>{animalPending=null;throw err});
 }
 function animalPage(i,learning=false){
   const again=learning?null:upcoming(i);
@@ -1975,36 +1977,49 @@ async function loadPark(){
   if(!document.querySelector('link[data-stories]')){
     const preload=document.createElement('link');
     preload.rel='modulepreload';
-    preload.href='stories.js?v=1';
+    preload.href='stories.js?v=2';
     preload.dataset.stories='true';
     document.head.append(preload);
   }
   const style=document.createElement('link');
   style.rel='stylesheet';
-  style.href='park.css?v=6';
+  style.href='park.css?v=7';
   const ready=new Promise((resolve,reject)=>{
     style.onload=resolve;
     style.onerror=reject;
     document.head.append(style);
   });
   try{
-    const [module]=await Promise.all([import('./park.js?media=6'),ready]);
+    const [module]=await Promise.all([import('./park.js?media=7'),ready]);
     return module;
   }catch(error){
     style.remove();
     throw error;
   }
 }
+let requestedPlay=0;
 async function openPark(btn){
+  const {play,id}=btn.dataset;
+  if(btn.hasAttribute('aria-busy'))return;
+  const request=++requestedPlay;
   if(data.auto)unlockAudio();
+  let intro;
   if(!park){
-    if(btn.hasAttribute('aria-busy'))return;
+    // Start the word in the original touch handler, in parallel with the scene.
+    if(play==='scene'&&data.auto){
+      pronounce(all.get(id));
+      intro=audioGeneration;
+    }
     btn.setAttribute('aria-busy','true');
     try{park=await (parkLoad??=loadPark())}
-    catch{parkLoad=null;tell('乐园加载失败，请再点一次');return}
-    finally{btn.removeAttribute('aria-busy')}
+    catch{
+      parkLoad=null;
+      if(request===requestedPlay&&btn.isConnected)tell('乐园加载失败，请再点一次');
+      return;
+    }finally{btn.removeAttribute('aria-busy')}
   }
-  if(btn.isConnected&&!document.hidden)park.open(btn.dataset.play,btn.dataset.id);
+  if(request===requestedPlay&&btn.isConnected&&!document.hidden&&!dialog.open)
+    park.open(play,id,intro===audioGeneration);
 }
 function trail(s){
   const count=s.index;

@@ -313,9 +313,14 @@ export function illustrate(i){
  case 'melt':return group('water',rect(70,149,180,26,blue,13))+item;
  case 'smile':return label(160,154,135,'😐')+label(160,154,135,'😊','light');
  case 'ink':return item+group('cloud',dot(166,112,58,ink)+dot(206,109,39,ink)+dot(123,139,44,ink));
- case 'drops':case 'bubbles':case 'flakes':case 'leaves':case 'tears':
-   return (m==='flakes'?label(160,75,87,'☁️'):item)+Array.from({length:7},(_,j)=>label(74+28*j,57+j%3*22,30,({drops:'💧',bubbles:'🫧',flakes:'❄️',leaves:'🍂',tears:'💧'})[m],'particle')).join('');
- default:return item+(m==='shine'?label(213,67,52,'✨','light'):'');
+ case 'shine':
+   return item+label(213,67,52,'✨','light')+group('light',path('M129 103L176 56M141 120L188 73',cream,8));
+ case 'flakes':
+   return label(160,75,87,'☁️')+Array.from({length:7},(_,j)=>group('particle',
+     dot(62+32*j,40+j%3*22,10,blue)+dot(62+32*j,40+j%3*22,8,'white'))).join('');
+ case 'drops':case 'bubbles':case 'leaves':case 'tears':
+   return item+Array.from({length:7},(_,j)=>label(74+28*j,57+j%3*22,30,({drops:'💧',bubbles:'🫧',leaves:'🍂',tears:'💧'})[m],'particle')).join('');
+ default:return item;
  }
 }
 
@@ -375,7 +380,8 @@ export function perform(id,{animate,slide,rotate,fade}){
  case 'ink':scale('.cloud',0,1.2,1.5);fade('.cloud',0,.9,0);break;
  case 'flakes':case 'leaves':case 'drops':case 'tears':case 'bubbles':
    for(let n=1;n<=7;n++)animate('.particle:nth-last-child('+n+')',[{opacity:0,transform:'translateY('+(m==='bubbles'?112:0)+'px)'},{opacity:1},{opacity:0,transform:'translate('+Math.sin(n)*28+'px,'+(m==='bubbles'?-42:107)+'px)'}],850+n*101);break;
- case 'bolt':case 'shine':fade('.light',.1,1,.25,1);break;
+ case 'shine':animate('.light',[{opacity:0,transform:'translateX(-30px)'},{opacity:1,transform:rest},{opacity:0,transform:'translateX(35px)'}]);break;
+ case 'bolt':fade('.light',.1,1,.25,1);break;
  case 'smile':case 'show':fade('.light',0,1);break;
  case 'laugh':animate('.item',[rest,'rotate(8deg)','rotate(-10deg)','rotate(7deg)',rest]);break;
  case 'walk':case 'run':case 'waddle':animate('.item',Array.from({length:9},(_,n)=>'translate('+(4-n)*(m==='run'?21:12)+'px,'+(n%2?-9:0)+'px) rotate('+(n%2?5:-4)+'deg)'));break;

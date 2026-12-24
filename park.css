@@ -204,3 +204,12 @@
 .storyStage:is([data-subject=book],[data-subject=notebook]) .page{transform:scaleX(-1)}
 #packs .actions{flex-wrap:wrap;gap:10px}
 #packs .actions b{font-size:15px}
+@media(orientation:landscape) and (max-height:360px){
+ .lesson.playground .caption{margin:0}
+ .lesson.playground .phrase{margin:0;padding-block:1px;min-height:44px}
+ .lesson.playground .actions{margin-top:0}
+}
+.storyStage .story [transform]{transform-box:view-box;transform-origin:0 0}
+@media(max-height:600px) and (orientation:portrait){
+ .game :is(.hungry,.basket){font-size:52px;margin:4px auto}
+}
