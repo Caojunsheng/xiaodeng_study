@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="登登英语">
 <meta name="description" content="小登的英语学习乐园和中文汽车馆。看图学单词，听中文认车标。">
 <title>登登英语 · 学习乐园</title>
-<link rel="preload" as="image" href="images/home.webp" type="image/webp">
-<link rel="icon" href="images/icon.png">
+<link rel="preload" as="image" fetchpriority="high" href="images/home.webp" type="image/webp">
+<link rel="icon" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
 <style>
 :root{--ink:#213f3e;--muted:#66817d;--green:#149768;--line:#e8eee8;--paper:#fcfbf5;--shadow:0 6px 0 #294c3c0a,0 8px 24px #4b673b08}
@@ -2119,6 +2119,11 @@ function trail(s){
     ${s.questions.map((_,k)=>`<span class="${k<count?'lit':''}">🐾</span>`).join('')}<b>${count===s.questions.length?'🏡':'🏠'}</b></div>`;
 }
 init();
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.warn);
+  });
+}
 </script>
 <!--
 AI-generated photographic illustrations for vocabulary and home page.
